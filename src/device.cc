@@ -7,6 +7,27 @@ using namespace I2CIP;
 // Globals
 i2cip_args_io_t I2CIP::_i2cip_args_io_default = { true, nullptr, nullptr, nullptr };
 
+String I2CIP::deviceOperationMessage(const i2cip_fqa_t& fqa, const i2cip_id_t& id, const i2cip_errorlevel_t& errlev, unsigned long delta, const char* inputMessage, const char* outputMessage) {
+  String m = fqaToString(fqa);
+  m += " '"; m += id; m += "' ";
+  switch(errlev){
+    case I2CIP_ERR_NONE: m += "PASS"; break;
+    case I2CIP_ERR_SOFT: m += "EINVAL"; break;
+    case I2CIP_ERR_HARD: m += "EIO"; break;
+    default: m += "ERR???"; break;
+  }
+  m += ' '; m += String(delta / 1000.0, 3); m += "s";
+  if(inputMessage != nullptr) {
+    m += " INPGET ";
+    m += inputMessage;
+  }
+  if(outputMessage != nullptr) {
+    m += " OUTSET ";
+    m += outputMessage;
+  }
+  return m;
+}
+
 i2cip_errorlevel_t Device::requestFromRegister(const i2cip_fqa_t& fqa, size_t& len, const uint8_t& reg, bool sendStop) {
   // send internal address; this mode allows sending a repeated start to access
   // some devices' internal registers. This function is executed by the hardware

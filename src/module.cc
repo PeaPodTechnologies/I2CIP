@@ -1085,8 +1085,8 @@ i2cip_errorlevel_t I2CIP::Module::operator()(Device* d, bool update, i2cip_args_
   i2cip_fqa_t fqa = d->getFQA();
   // if(!this->isFQAinSubnet(fqa)) return I2CIP_ERR_SOFT;
 
-  String m = fqaToString(fqa);
-  m += " '"; m += d->getID(); m += "' ";
+  // String m = fqaToString(fqa);
+  // m += " '"; m += d->getID(); m += "' ";
 
   bool doOutput = (d->getOutput() != nullptr) && (args.s != nullptr || args.b != nullptr);
   bool doInput = (d->getInput() != nullptr) && args.g;
@@ -1124,32 +1124,34 @@ i2cip_errorlevel_t I2CIP::Module::operator()(Device* d, bool update, i2cip_args_
 
   // if(out.peek() == 37) return errlev; // Probabaly NullStream; Refer
 
-  switch(errlev){
-    case I2CIP_ERR_NONE: m += "PASS"; break;
-    case I2CIP_ERR_SOFT: m += "EINVAL"; break;
-    case I2CIP_ERR_HARD: m += "EIO"; break;
-    default: out.print("ERR???"); break;
-  }
-  m += (' ');
-  m += String(delta / 1000.0, 3);
-  m += ('s');
+  // switch(errlev){
+  //   case I2CIP_ERR_NONE: m += "PASS"; break;
+  //   case I2CIP_ERR_SOFT: m += "EINVAL"; break;
+  //   case I2CIP_ERR_HARD: m += "EIO"; break;
+  //   default: out.print("ERR???"); break;
+  // }
+  // m += (' ');
+  // m += String(delta / 1000.0, 3);
+  // m += ('s');
 
+  const char* inmsg = nullptr;
+  const char* outmsg = nullptr;
   if(update && errlev == I2CIP_ERR_NONE) {
     if(doInput) {
-      m += (F(" INPGET ")); 
+      // m += (F(" INPGET ")); 
       #ifdef I2CIP_INPUTS_USE_TOSTRING
-        m += (d->getInput()->printCache());
+        inmsg = (d->getInput()->printCache());
       #endif
     }
     if(doOutput) {
-      m += (F(" OUTSET "));
+      // m += (F(" OUTSET "));
       #ifdef I2CIP_OUTPUTS_USE_TOSTRING
-        m += ((args.s == nullptr) ? "NULL" : (d->getOutput()->valueToString()));
+        outmsg = ((args.s == nullptr) ? "NULL" : (d->getOutput()->valueToString()));
       #endif
     }
     // if(d->getInput() == nullptr && d->getOutput() == nullptr) { m += (F(" NOP")); }
   }
-  out.println(m);
+  out.println(I2CIP::deviceOperationMessage(fqa, d->getID(), errlev, delta, inmsg, outmsg));
 
   return errlev;
 }
