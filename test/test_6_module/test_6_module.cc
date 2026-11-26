@@ -65,7 +65,7 @@ void test_module_discovery(void) {
 }
 
 void setup(void) {
-  Serial.begin(115200);
+  Serial.begin(460800);
 
   delay(2000);
 

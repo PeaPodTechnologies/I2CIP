@@ -173,7 +173,7 @@ number, and calls `DebugJson::update(Serial, I2CIP::commandRouter)`.
 | `test_load_modules` | Operationally, each MUX number from `0` through `I2CIP_MUX_COUNT - 1` (0–7) is probed. A responding MUX gets a `DebugModule` if one is not already allocated, then the module's call operator performs discovery/self-check. A successful module sends its revision over Serial; a missing MUX gets `I2CIP_ERR_HARD`. | For each `m`, `MUX::pingMUX(TEST_7_DEBUG_WIRENUM, m)` checks the I2C ACK on wire 0. The code updates `I2CIP::modules[m]` and `I2CIP::errlev[m]` based on the ping and module call. However, the function unconditionally calls `TEST_IGNORE_MESSAGE(msg.c_str())` for every MUX slot. It contains **no assertion** that distinguishes success from failure, and the Unity outcome is reported as ignored rather than as a pass/fail validation of the module. |
 | `test_unload_modules` | Modules marked with `I2CIP_ERR_HARD` should be deleted and their slots set to null. | Iterates over the global module and error-level arrays; if the pointer is non-null and its recorded error is hard, it deletes the module and assigns `nullptr`. There is no Unity assertion checking the resulting pointer. |
 
-`setup()` sets the LED pin as output, initializes Serial at 115200 baud, and
+`setup()` sets the LED pin as output, initializes Serial at 460800 baud, and
 waits in a blink loop until a Serial connection is present. The main loop runs
 `test_unload_modules`, then `test_load_modules`, pauses, and lets DebugJson
 process serial commands. The `DebugModule` factory recognizes SHT45, JHD1313,

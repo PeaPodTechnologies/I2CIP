@@ -20,7 +20,7 @@ void setup(void) {
   // 0. Builtin LED Pinmode; Serial Begin
 
   pinMode(LED_BUILTIN, OUTPUT);
-  Serial.begin(115200);
+  Serial.begin(460800);
   while(!Serial) { digitalWrite(LED_BUILTIN, HIGH); delay(100); digitalWrite(LED_BUILTIN, LOW); delay(100); }
 
   modules[MODULE] = new TestModule(WIRENUM, MODULE);
@@ -48,7 +48,7 @@ void loop(void) {
     FSM::Chronos.set(last); // Update chronograph and do event/interval conditionals & callbacks(?)
   #endif
 
-  while(Serial.available() > 0) { // With baud 115200, this should not block
+  while(Serial.available() > 0) { // With baud 460800, this should not block
     DebugJson::update(Serial, I2CIP::commandRouter);
   }
 

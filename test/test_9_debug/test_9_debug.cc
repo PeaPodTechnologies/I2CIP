@@ -26,7 +26,7 @@ void test_json_deserialize(void) {
 void setup(void) {
   pinMode(LED_BUILTIN, OUTPUT);
 
-  Serial.begin(115200);
+  Serial.begin(460800);
   while(!Serial) { digitalWrite(LED_BUILTIN, HIGH); delay(100); digitalWrite(LED_BUILTIN, LOW); delay(100); }
 
   delay(2000);
