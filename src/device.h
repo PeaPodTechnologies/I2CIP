@@ -33,10 +33,12 @@
 #define OVERWRITE_BITS(existing, data, lsb, bits) (((existing) & ~(((1 << (bits)) - 1) << (lsb))) | (((data) & ((1 << (bits)) - 1)) << (lsb)))
 
 namespace I2CIP { 
-
-  void printDeviceOperationMessage(const i2cip_fqa_t& fqa, const i2cip_id_t& id, const i2cip_errorlevel_t& errlev, unsigned long delta, const char* inputMessage = nullptr, const char* outputMessage = nullptr);
-
+  
   class Device;
+
+  void printDeviceOperationMessage(const Device* device, const i2cip_errorlevel_t& errlev, unsigned long delta, const char* inputMessage = nullptr, const char* outputMessage = nullptr, Print& out = DEBUG_SERIAL);
+
+  void printDeviceOperationMessage(const i2cip_fqa_t& fqa, const i2cip_id_t& id, const i2cip_errorlevel_t& errlev, unsigned long delta, const char* inputMessage = nullptr, const char* outputMessage = nullptr, Print& out = DEBUG_SERIAL);
 
   extern struct i2cip_args_io_s {
     bool g;

@@ -84,7 +84,7 @@ void test_json_command(void) {
   TEST_ASSERT_TRUE_MESSAGE(output.is<JsonObject>(), "JSON command output is not an object");
 
   TEST_ASSERT_TRUE_MESSAGE(output["type"].is<const char*>(), "JSON command output does not contain 'type' key");
-  TEST_ASSERT_EQUAL_STRING_MESSAGE("info", output["type"].as<const char*>(), "JSON command output 'type' is not 'info'");
+  TEST_ASSERT_EQUAL_STRING_MESSAGE("debug", output["type"].as<const char*>(), "JSON command output 'type' is not 'debug'");
 
   TEST_ASSERT_TRUE_MESSAGE(output["timestamp"].is<unsigned long>(), "JSON command output 'timestamp' is not an unsigned long");
 

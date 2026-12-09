@@ -1152,7 +1152,7 @@ i2cip_errorlevel_t I2CIP::Module::operator()(Device* d, bool update, i2cip_args_
     }
     // if(d->getInput() == nullptr && d->getOutput() == nullptr) { m += (F(" NOP")); }
   }
-  I2CIP::printDeviceOperationMessage(fqa, d->getID(), errlev, delta, inmsg, outmsg);
+  I2CIP::printDeviceOperationMessage(d, errlev, delta, inmsg, outmsg);
 
   return errlev;
 }

@@ -7,7 +7,44 @@ using namespace I2CIP;
 // Globals
 i2cip_args_io_t I2CIP::_i2cip_args_io_default = { true, nullptr, nullptr, nullptr };
 
-void I2CIP::printDeviceOperationMessage(const i2cip_fqa_t& fqa, const i2cip_id_t& id, const i2cip_errorlevel_t& errlev, unsigned long delta, const char* inputMessage, const char* outputMessage) {
+void I2CIP::printDeviceOperationMessage(const Device* device, const i2cip_errorlevel_t& errlev, unsigned long delta, const char* inputMessage, const char* outputMessage, Print& out) {
+  if(device == nullptr) return;
+
+  String m = _F("DEVICE OPERATION ");
+  m += fqaToString(device->getFQA());
+  m += " '"; m += device->getID(); m += "' ";
+  switch(errlev){
+    case I2CIP_ERR_NONE: m += "PASS"; break;
+    case I2CIP_ERR_SOFT: m += "EINVAL"; break;
+    case I2CIP_ERR_HARD: m += "EIO"; break;
+    default: m += "ERR???"; break;
+  }
+  m += ' '; m += String(delta / 1000.0, 3); m += "s";
+  JsonDocument json;
+  if(inputMessage != nullptr) {
+    m += " INPGET ";
+    m += inputMessage;
+    if(errlev == I2CIP_ERR_NONE && device->getInput() != nullptr && device->getInput()->cacheToString() != nullptr) {
+      JsonDocument inputJson;
+      DeserializationError err = deserializeJson(inputJson, device->getInput()->cacheToString());
+      if(!err) json["data"] = inputJson.as<JsonObject>();
+    }
+  }
+  if(outputMessage != nullptr) {
+    m += " OUTSET ";
+    m += outputMessage;
+  }
+  json["msg"] = m;
+  json["fqa"] = device->getFQA();
+  json["id"] = device->getID();
+  json["errlev"] = errlev;
+  json["delta"] = delta;
+  json["type"] = DebugJson::parseType(DebugJson::DEBUG_INFO);
+  json["timestamp"] = millis();
+  DebugJson::jsonPrintln(json, out);
+}
+
+void I2CIP::printDeviceOperationMessage(const i2cip_fqa_t& fqa, const i2cip_id_t& id, const i2cip_errorlevel_t& errlev, unsigned long delta, const char* inputMessage, const char* outputMessage, Print& out) {
   String m = _F("DEVICE OPERATION ");
   m += fqaToString(fqa);
   m += " '"; m += id; m += "' ";
@@ -18,6 +55,7 @@ void I2CIP::printDeviceOperationMessage(const i2cip_fqa_t& fqa, const i2cip_id_t
     default: m += "ERR???"; break;
   }
   m += ' '; m += String(delta / 1000.0, 3); m += "s";
+  JsonDocument json;
   if(inputMessage != nullptr) {
     m += " INPGET ";
     m += inputMessage;
@@ -26,13 +64,14 @@ void I2CIP::printDeviceOperationMessage(const i2cip_fqa_t& fqa, const i2cip_id_t
     m += " OUTSET ";
     m += outputMessage;
   }
-  JsonDocument json;
   json["msg"] = m;
   json["fqa"] = fqa;
   json["id"] = id;
   json["errlev"] = errlev;
   json["delta"] = delta;
-  DebugJsonOut.jsonPrintln(json.as<JsonObject>());
+  json["type"] = DebugJson::parseType(DebugJson::DEBUG_INFO);
+  json["timestamp"] = millis();
+  DebugJson::jsonPrintln(json, out);
 }
 
 i2cip_errorlevel_t Device::requestFromRegister(const i2cip_fqa_t& fqa, size_t& len, const uint8_t& reg, bool sendStop) {
@@ -555,11 +594,12 @@ i2cip_errorlevel_t Device::read(const i2cip_fqa_t& fqa, uint8_t* dest, size_t& l
     if(success) {
       m += _F(" PASS");
     }
-    m += _F("RX[");
+    m += _F(" RX[");
     m += len;
-    m += _F("] ");
+    m += _F("]");
     for (size_t i = 0; i < len; i++) {
-      m += dest[i];
+      m += _F(" 0x");
+      m += String(dest[i], HEX);
       if (i < len - 1) m += ' ';
     }
     #ifdef I2CIP_DEBUG_USE_BP
