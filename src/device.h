@@ -11,6 +11,8 @@
 
 #include <DebugJson.h>
 
+#include "debug_i2cip.h"
+
 #define I2CIP_DEVICE_TIMEOUT 10
 
 /**
@@ -225,9 +227,9 @@ namespace I2CIP {
       // virtual i2cip_errorlevel_t get(const void* args = nullptr) { return I2CIP_ERR_HARD; } // Unimplemented; delete this device
       virtual i2cip_errorlevel_t get(const void* args = nullptr) = 0; // Unimplemented; delete this device
       i2cip_errorlevel_t failGet(void) { 
-        #ifdef I2CIP_DEBUG_SERIAL
-          I2CIP_DEBUG_SERIAL.println(F("INPUT DEFAULT"));
-        #endif
+        // #ifdef I2CIP_DEBUG_SERIAL
+        //   I2CIP_DEBUG_SERIAL.println(F("INPUT DEFAULT"));
+        // #endif
         return this->get(&failptr_get);
       }
 
@@ -248,14 +250,14 @@ namespace I2CIP {
       virtual i2cip_errorlevel_t set(const void* value, const void* args = nullptr) = 0; // Unimplemented; delete this device
       // virtual i2cip_errorlevel_t set(const void* value = nullptr, const void* args = nullptr) { return I2CIP_ERR_HARD; } // Unimplemented; delete this device
       i2cip_errorlevel_t reset(const void* args = nullptr) { 
-        #ifdef I2CIP_DEBUG_SERIAL
-          I2CIP_DEBUG_SERIAL.println(F("OUTPUT RESET"));
-        #endif
+        // #ifdef I2CIP_DEBUG_SERIAL
+        //   I2CIP_DEBUG_SERIAL.println(F("OUTPUT RESET"));
+        // #endif
         return this->set(&failptr_set, args); }
       i2cip_errorlevel_t failSet(const void* value = nullptr) { 
-        #ifdef I2CIP_DEBUG_SERIAL
-          I2CIP_DEBUG_SERIAL.println(F("OUTPUT FAILSAFE"));
-        #endif
+        // #ifdef I2CIP_DEBUG_SERIAL
+        //   I2CIP_DEBUG_SERIAL.println(F("OUTPUT FAILSAFE"));
+        // #endif
         return this->set(value, &failptr_set); }
       
       unsigned long getLastTX(void) const { return this->lasttx; }

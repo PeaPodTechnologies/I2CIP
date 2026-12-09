@@ -7,6 +7,8 @@
 #include "device.h"
 #include "interface.h"
 
+#include "debug_i2cip.h"
+
 #define I2CIP_EEPROM_SIZE     256   // EEPROM size in bytes
     // SPRT EEPROM address (0x50)
 #define I2CIP_EEPROM_ADDR     80

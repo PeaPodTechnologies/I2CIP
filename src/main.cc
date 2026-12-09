@@ -70,15 +70,13 @@ void loop(void) {
       I2CIP::errlev[m] = I2CIP_ERR_HARD;
     }
 
-    #ifdef I2CIP_DEBUG_SERIAL
-      // Debug Serial Output
-      DEBUG_DELAY();
-      I2CIP_DEBUG_SERIAL.print(F("-> Module "));
-      I2CIP_DEBUG_SERIAL.print(m);
-      I2CIP_DEBUG_SERIAL.print(": ");
-      I2CIP_DEBUG_SERIAL.println(I2CIP::modules[m] == nullptr ? "Null" : ("0x" + String(I2CIP::errlev[m], HEX)));
-      DEBUG_DELAY();
-    #endif
+    // #ifdef I2CIP_DEBUG_SERIAL
+    //   // Debug Serial Output
+    //   I2CIP_DEBUG_SERIAL.print(F("-> Module "));
+    //   I2CIP_DEBUG_SERIAL.print(m);
+    //   I2CIP_DEBUG_SERIAL.print(": ");
+    //   I2CIP_DEBUG_SERIAL.println(I2CIP::modules[m] == nullptr ? "Null" : ("0x" + String(I2CIP::errlev[m], HEX)));
+    // #endif
   }
 
   for(uint8_t m = 0; m < I2CIP_MUX_COUNT; m++) {

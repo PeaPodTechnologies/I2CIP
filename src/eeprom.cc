@@ -15,40 +15,40 @@ void EEPROM::parseJSONArgs(I2CIP::i2cip_args_io_t& argsDest, JsonVariant argsA, 
 void EEPROM::deleteArgs(I2CIP::i2cip_args_io_t& args) { }
 
 EEPROM::EEPROM(i2cip_fqa_t fqa, const i2cip_id_t& id) : Device(fqa, id, I2CIP_EEPROM_TIMEOUT), IOInterface<char*, uint16_t, const char*, uint16_t>((Device*)this) {
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("EEPROM Constructed (ID '"));
-    I2CIP_DEBUG_SERIAL.print(this->id);
-    I2CIP_DEBUG_SERIAL.print(F("' @0x"));
-    I2CIP_DEBUG_SERIAL.print((uintptr_t)&(this->id[0]), HEX);
-    I2CIP_DEBUG_SERIAL.print(F("; FQA "));
-    I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_I2CBUS(fqa), HEX);
-    I2CIP_DEBUG_SERIAL.print(F(":"));
-    I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_MODULE(fqa), HEX);
-    I2CIP_DEBUG_SERIAL.print(F(":"));
-    I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_MUXBUS(fqa), HEX);
-    I2CIP_DEBUG_SERIAL.print(F(":"));
-    I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_DEVADR(fqa), HEX);
-    I2CIP_DEBUG_SERIAL.print(F(")\n"));
-    DEBUG_DELAY();
-  #endif
+  // #ifdef I2CIP_DEBUG_SERIAL
+  //   DEBUG_DELAY();
+  //   I2CIP_DEBUG_SERIAL.print(F("EEPROM Constructed (ID '"));
+  //   I2CIP_DEBUG_SERIAL.print(this->id);
+  //   I2CIP_DEBUG_SERIAL.print(F("' @0x"));
+  //   I2CIP_DEBUG_SERIAL.print((uintptr_t)&(this->id[0]), HEX);
+  //   I2CIP_DEBUG_SERIAL.print(F("; FQA "));
+  //   I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_I2CBUS(fqa), HEX);
+  //   I2CIP_DEBUG_SERIAL.print(F(":"));
+  //   I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_MODULE(fqa), HEX);
+  //   I2CIP_DEBUG_SERIAL.print(F(":"));
+  //   I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_MUXBUS(fqa), HEX);
+  //   I2CIP_DEBUG_SERIAL.print(F(":"));
+  //   I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_DEVADR(fqa), HEX);
+  //   I2CIP_DEBUG_SERIAL.print(F(")\n"));
+  //   DEBUG_DELAY();
+  // #endif
 }
 
 EEPROM::~EEPROM() {
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("EEPROM Destructed "));
-    I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_I2CBUS(this->fqa), HEX);
-    I2CIP_DEBUG_SERIAL.print(F(":"));
-    I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_MODULE(this->fqa), HEX);
-    I2CIP_DEBUG_SERIAL.print(F(":"));
-    I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_MUXBUS(this->fqa), HEX);
-    I2CIP_DEBUG_SERIAL.print(F(":"));
-    I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_DEVADR(this->fqa), HEX);
-    I2CIP_DEBUG_SERIAL.print(F(" @0x"));
-    I2CIP_DEBUG_SERIAL.println((uintptr_t)this, HEX);
-    DEBUG_DELAY();
-  #endif
+  // #ifdef I2CIP_DEBUG_SERIAL
+  //   DEBUG_DELAY();
+  //   I2CIP_DEBUG_SERIAL.print(F("EEPROM Destructed "));
+  //   I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_I2CBUS(this->fqa), HEX);
+  //   I2CIP_DEBUG_SERIAL.print(F(":"));
+  //   I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_MODULE(this->fqa), HEX);
+  //   I2CIP_DEBUG_SERIAL.print(F(":"));
+  //   I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_MUXBUS(this->fqa), HEX);
+  //   I2CIP_DEBUG_SERIAL.print(F(":"));
+  //   I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_DEVADR(this->fqa), HEX);
+  //   I2CIP_DEBUG_SERIAL.print(F(" @0x"));
+  //   I2CIP_DEBUG_SERIAL.println((uintptr_t)this, HEX);
+  //   DEBUG_DELAY();
+  // #endif
 
   // Cleanup
   // if(this->getValue() != nullptr && this->getValue() != _failsafe) delete this->getValue();
@@ -86,14 +86,14 @@ i2cip_errorlevel_t EEPROM::clearContents(bool setbus, uint16_t numbytes) {
       return errlev;
     }
 
-    #ifdef I2CIP_DEBUG_SERIAL
-      DEBUG_DELAY();
-      I2CIP_DEBUG_SERIAL.print(F("Cleared EEPROM bytes "));
-      I2CIP_DEBUG_SERIAL.print(bytes_written);
-      I2CIP_DEBUG_SERIAL.print(F(" - "));
-      I2CIP_DEBUG_SERIAL.println((bytes_written + pagelen - 1));
-      DEBUG_DELAY();
-    #endif
+    // #ifdef I2CIP_DEBUG_SERIAL
+    //   DEBUG_DELAY();
+    //   I2CIP_DEBUG_SERIAL.print(F("Cleared EEPROM bytes "));
+    //   I2CIP_DEBUG_SERIAL.print(bytes_written);
+    //   I2CIP_DEBUG_SERIAL.print(F(" - "));
+    //   I2CIP_DEBUG_SERIAL.println((bytes_written + pagelen - 1));
+    //   DEBUG_DELAY();
+    // #endif
 
     // Note: Timeout ping before each byte write to await completion of last write cycle
     errlev = pingTimeout(false, false);
@@ -129,19 +129,19 @@ i2cip_errorlevel_t EEPROM::overwriteContents(uint8_t* buffer, size_t len, bool c
       return errlev;
     }
 
-    #ifdef I2CIP_DEBUG_SERIAL
-      DEBUG_DELAY();
-      I2CIP_DEBUG_SERIAL.print(F("Bytes "));
-      I2CIP_DEBUG_SERIAL.print(bytes_written);
-      I2CIP_DEBUG_SERIAL.print(F(" - "));
-      I2CIP_DEBUG_SERIAL.print(bytes_written + pagelen);
-      I2CIP_DEBUG_SERIAL.print(F(" written '"));
-      for(int i = 0; i < pagelen; i++) {
-        I2CIP_DEBUG_SERIAL.print((char)((buffer+bytes_written)[i]));
-      }
-      I2CIP_DEBUG_SERIAL.print(F("'... "));
-      DEBUG_DELAY();
-    #endif
+    // #ifdef I2CIP_DEBUG_SERIAL
+    //   DEBUG_DELAY();
+    //   I2CIP_DEBUG_SERIAL.print(F("Bytes "));
+    //   I2CIP_DEBUG_SERIAL.print(bytes_written);
+    //   I2CIP_DEBUG_SERIAL.print(F(" - "));
+    //   I2CIP_DEBUG_SERIAL.print(bytes_written + pagelen);
+    //   I2CIP_DEBUG_SERIAL.print(F(" written '"));
+    //   for(int i = 0; i < pagelen; i++) {
+    //     I2CIP_DEBUG_SERIAL.print((char)((buffer+bytes_written)[i]));
+    //   }
+    //   I2CIP_DEBUG_SERIAL.print(F("'... "));
+    //   DEBUG_DELAY();
+    // #endif
 
     delayMicroseconds(100);
 
@@ -149,20 +149,20 @@ i2cip_errorlevel_t EEPROM::overwriteContents(uint8_t* buffer, size_t len, bool c
     errlev = pingTimeout(false, false);
     I2CIP_ERR_BREAK(errlev);
 
-    #ifdef I2CIP_DEBUG_SERIAL
-      I2CIP_DEBUG_SERIAL.println("... ACK'd");
-      DEBUG_DELAY();
-    #endif
+    // #ifdef I2CIP_DEBUG_SERIAL
+    //   I2CIP_DEBUG_SERIAL.println("... ACK'd");
+    //   DEBUG_DELAY();
+    // #endif
 
     delayMicroseconds(100);
 
     if(buffer[bytes_written] == '\0') {
       // Null terminator
-      #ifdef I2CIP_DEBUG_SERIAL
-        DEBUG_DELAY();
-        I2CIP_DEBUG_SERIAL.println("Overwrite stopped - null terminator");
-        DEBUG_DELAY();
-      #endif
+      // #ifdef I2CIP_DEBUG_SERIAL
+      //   DEBUG_DELAY();
+      //   I2CIP_DEBUG_SERIAL.println("Overwrite stopped - null terminator");
+      //   DEBUG_DELAY();
+      // #endif
       break;
     }
   }
@@ -180,46 +180,46 @@ i2cip_errorlevel_t EEPROM::get(char*& dest, const uint16_t& args) {
   size_t len = args == 0 ? I2CIP_EEPROM_SIZE-1 : args;
   uint8_t buffer[len];
 
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("EEPROM Get (up to "));
-    I2CIP_DEBUG_SERIAL.print(len);
-    I2CIP_DEBUG_SERIAL.print(F(" bytes)\n"));
-    DEBUG_DELAY();
-  #endif
+  // #ifdef I2CIP_DEBUG_SERIAL
+  //   DEBUG_DELAY();
+  //   I2CIP_DEBUG_SERIAL.print(F("EEPROM Get (up to "));
+  //   I2CIP_DEBUG_SERIAL.print(len);
+  //   I2CIP_DEBUG_SERIAL.print(F(" bytes)\n"));
+  //   DEBUG_DELAY();
+  // #endif
 
   i2cip_errorlevel_t errlev = readContents(buffer, len, I2CIP_EEPROM_SIZE, true);
   I2CIP_ERR_BREAK(errlev);
 
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(len);
-    I2CIP_DEBUG_SERIAL.print(F("+'\\0' bytes read from EEPROM\n"));
-    DEBUG_DELAY();
-  #endif
+  // #ifdef I2CIP_DEBUG_SERIAL
+  //   DEBUG_DELAY();
+  //   I2CIP_DEBUG_SERIAL.print(len);
+  //   I2CIP_DEBUG_SERIAL.print(F("+'\\0' bytes read from EEPROM\n"));
+  //   DEBUG_DELAY();
+  // #endif
 
   if(len == 0) return I2CIP_ERR_SOFT;
 
   // 2. Copy local buffer to heap buffer (null-terminated)  
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("Reading to static heap buffer @0x"));
-    I2CIP_DEBUG_SERIAL.print((uintptr_t)(&this->readBuffer[0]), HEX);
-    I2CIP_DEBUG_SERIAL.print(F(" ("));
-    I2CIP_DEBUG_SERIAL.print(len+1);
-    I2CIP_DEBUG_SERIAL.print(F(" bytes) '"));
-  #endif
+  // #ifdef I2CIP_DEBUG_SERIAL
+  //   DEBUG_DELAY();
+  //   I2CIP_DEBUG_SERIAL.print(F("Reading to static heap buffer @0x"));
+  //   I2CIP_DEBUG_SERIAL.print((uintptr_t)(&this->readBuffer[0]), HEX);
+  //   I2CIP_DEBUG_SERIAL.print(F(" ("));
+  //   I2CIP_DEBUG_SERIAL.print(len+1);
+  //   I2CIP_DEBUG_SERIAL.print(F(" bytes) '"));
+  // #endif
 
   for(size_t i = 0; i < len; i++) {
     this->readBuffer[i] = (char)buffer[i];
   }
   this->readBuffer[len] = '\0';
 
-  #ifdef I2CIP_DEBUG_SERIAL
-    I2CIP_DEBUG_SERIAL.print(this->readBuffer);
-    I2CIP_DEBUG_SERIAL.print("'\n");
-    DEBUG_DELAY();
-  #endif
+  // #ifdef I2CIP_DEBUG_SERIAL
+  //   I2CIP_DEBUG_SERIAL.print(this->readBuffer);
+  //   I2CIP_DEBUG_SERIAL.print("'\n");
+  //   DEBUG_DELAY();
+  // #endif
 
   if(errlev == I2CIP_ERR_NONE) {
     dest = (char*)this->readBuffer;
@@ -232,16 +232,16 @@ i2cip_errorlevel_t EEPROM::set(const char * const& value, const uint16_t& args) 
     return I2CIP_ERR_SOFT;
   }
 
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("EEPROM Set ("));
-    I2CIP_DEBUG_SERIAL.print(args);
-    I2CIP_DEBUG_SERIAL.print(F(" bytes @0x"));
-    I2CIP_DEBUG_SERIAL.print((uintptr_t)value, HEX);
-    I2CIP_DEBUG_SERIAL.print(F(") '"));
-    I2CIP_DEBUG_SERIAL.print(value);
-    I2CIP_DEBUG_SERIAL.print("'...\n");
-  #endif
+  // #ifdef I2CIP_DEBUG_SERIAL
+  //   DEBUG_DELAY();
+  //   I2CIP_DEBUG_SERIAL.print(F("EEPROM Set ("));
+  //   I2CIP_DEBUG_SERIAL.print(args);
+  //   I2CIP_DEBUG_SERIAL.print(F(" bytes @0x"));
+  //   I2CIP_DEBUG_SERIAL.print((uintptr_t)value, HEX);
+  //   I2CIP_DEBUG_SERIAL.print(F(") '"));
+  //   I2CIP_DEBUG_SERIAL.print(value);
+  //   I2CIP_DEBUG_SERIAL.print("'...\n");
+  // #endif
 
   // Write register
   uint8_t msg[I2CIP_EEPROM_SIZE+1] = {0};
@@ -283,21 +283,21 @@ void EEPROM::resetFailsafe(void) {
   if(!_failsafe_set) {
     uint8_t len = strlen_P(i2cip_eeprom_default);
 
-    #ifdef I2CIP_DEBUG_SERIAL
-      DEBUG_DELAY();
-      I2CIP_DEBUG_SERIAL.print(F("Loading Failsafe PROGMEM Static Heap @0x"));
-      I2CIP_DEBUG_SERIAL.print((uintptr_t)(&_failsafe[0]), HEX);
-      I2CIP_DEBUG_SERIAL.print(F(" ("));
-      I2CIP_DEBUG_SERIAL.print(len+1);
-      I2CIP_DEBUG_SERIAL.print(F(" bytes) '"));
-    #endif
+    // #ifdef I2CIP_DEBUG_SERIAL
+    //   DEBUG_DELAY();
+    //   I2CIP_DEBUG_SERIAL.print(F("Loading Failsafe PROGMEM Static Heap @0x"));
+    //   I2CIP_DEBUG_SERIAL.print((uintptr_t)(&_failsafe[0]), HEX);
+    //   I2CIP_DEBUG_SERIAL.print(F(" ("));
+    //   I2CIP_DEBUG_SERIAL.print(len+1);
+    //   I2CIP_DEBUG_SERIAL.print(F(" bytes) '"));
+    // #endif
 
     // Read in PROGMEM
     for (uint8_t k = 0; k < len; k++) {
       char c = pgm_read_byte_near(i2cip_eeprom_default + k);
-      #ifdef I2CIP_DEBUG_SERIAL
-        I2CIP_DEBUG_SERIAL.print(c);
-      #endif
+      // #ifdef I2CIP_DEBUG_SERIAL
+      //   I2CIP_DEBUG_SERIAL.print(c);
+      // #endif
       _failsafe[k] = c;
     }
 
@@ -307,21 +307,21 @@ void EEPROM::resetFailsafe(void) {
 
     _failsafe_set = true;
 
-    #ifdef I2CIP_DEBUG_SERIAL
-      I2CIP_DEBUG_SERIAL.print("'\n");
-      DEBUG_DELAY();
-    #endif
+    // #ifdef I2CIP_DEBUG_SERIAL
+    //   I2CIP_DEBUG_SERIAL.print("'\n");
+    //   DEBUG_DELAY();
+    // #endif
   }
 
 
   this->setValue((const char*)_failsafe);
   this->setArgsB(_failsafe_b);
 
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("EEPROM Value Reset\n"));
-    DEBUG_DELAY();
-  #endif
+  // #ifdef I2CIP_DEBUG_SERIAL
+  //   DEBUG_DELAY();
+  //   I2CIP_DEBUG_SERIAL.print(F("EEPROM Value Reset\n"));
+  //   DEBUG_DELAY();
+  // #endif
 }
 
 // B - Setter argument type: uint16_t (max bytes to write)

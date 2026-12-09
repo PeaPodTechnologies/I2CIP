@@ -2,9 +2,6 @@
 #define UNIT_TEST 1
 #endif
 
-#define I2CIP_DEBUG_SERIAL Serial
-#define DEBUG_DELAY() delayMicroseconds(1);
-
 #include <Arduino.h>
 #include <unity.h>
 #include "../config.h"

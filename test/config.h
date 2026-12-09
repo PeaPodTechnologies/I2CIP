@@ -36,10 +36,10 @@
 #define I2CIP_TEST_COMMAND_STRING {"{\"fqa\":" STR(I2CIP_TEST_FQA) ",\"g\":true}"}
 #define I2CIP_TEST_COMMAND_OUTPUT_ID "SHT45"
 
-#define I2CIP_TEST_USE_MCP23008LCD 1 // Uncomment to enable MCP23008 LCD test (no module)
-#define I2CIP_TEST_USE_SEESAWROTARY 1 // Uncomment to enable Seesaw Rotary encoder w/ button test (no module)
+// #define I2CIP_TEST_USE_MCP23008LCD 1 // Uncomment to enable MCP23008 LCD test (no module)
+// #define I2CIP_TEST_USE_SEESAWROTARY 1 // Uncomment to enable Seesaw Rotary encoder w/ button test (no module)
 #define I2CIP_TEST_USE_SEVENSEGMENT 1 // Uncomment to enable Seven Segment display test (no module)
-#define I2CIP_TEST_USE_NUNCHUCK 1 // Uncomment to enable Nunchuck test (no module)
+// #define I2CIP_TEST_USE_NUNCHUCK 1 // Uncomment to enable Nunchuck test (no module)
 
 #define I2CIP_TEST_NUNCHUCK_PRINT 1 // Uncomment to print Nunchuck pointer to Serial
 #define I2CIP_LCD_MAX_LINE_LENGTH 20

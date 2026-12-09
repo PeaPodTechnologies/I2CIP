@@ -8,7 +8,8 @@ using namespace I2CIP;
 i2cip_args_io_t I2CIP::_i2cip_args_io_default = { true, nullptr, nullptr, nullptr };
 
 void I2CIP::printDeviceOperationMessage(const i2cip_fqa_t& fqa, const i2cip_id_t& id, const i2cip_errorlevel_t& errlev, unsigned long delta, const char* inputMessage, const char* outputMessage) {
-  String m = fqaToString(fqa);
+  String m = _F("DEVICE OPERATION ");
+  m += fqaToString(fqa);
   m += " '"; m += id; m += "' ";
   switch(errlev){
     case I2CIP_ERR_NONE: m += "PASS"; break;
@@ -31,7 +32,7 @@ void I2CIP::printDeviceOperationMessage(const i2cip_fqa_t& fqa, const i2cip_id_t
   json["id"] = id;
   json["errlev"] = errlev;
   json["delta"] = delta;
-  DebugJsonOut.jsonPrintln(json.to<JsonObject>());
+  DebugJsonOut.jsonPrintln(json.as<JsonObject>());
 }
 
 i2cip_errorlevel_t Device::requestFromRegister(const i2cip_fqa_t& fqa, size_t& len, const uint8_t& reg, bool sendStop) {
@@ -40,17 +41,6 @@ i2cip_errorlevel_t Device::requestFromRegister(const i2cip_fqa_t& fqa, size_t& l
   // TWI module on other processors (for example Due's TWI_IADR and TWI_MMR registers)
 
   if(len < 0) return I2CIP_ERR_SOFT;
-
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("REQUEST "));
-    I2CIP_DEBUG_SERIAL.print(len);
-    I2CIP_DEBUG_SERIAL.print(F(" BYTES FROM 0x"));
-    I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_DEVADR(fqa), HEX);
-    I2CIP_DEBUG_SERIAL.print(F(" REG(1) 0x"));
-    I2CIP_DEBUG_SERIAL.print(reg, HEX);
-    DEBUG_DELAY();
-  #endif
 
   I2CIP_FQA_TO_WIRE(fqa)->beginTransmission(I2CIP_FQA_SEG_DEVADR(fqa));
 
@@ -62,19 +52,6 @@ i2cip_errorlevel_t Device::requestFromRegister(const i2cip_fqa_t& fqa, size_t& l
   if(sendStop) delayMicroseconds(10); // delay for some devices (one frame at standard 100kHz)
 
   uint8_t r = I2CIP_FQA_TO_WIRE(fqa)->requestFrom(I2CIP_FQA_SEG_DEVADR(fqa), (uint8_t)len, sendStop ? (uint8_t)1 : (uint8_t)0);
-  #ifdef I2CIP_DEBUG_SERIAL
-  if(r == 0) {
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.println(F(" FAIL"));
-    DEBUG_DELAY();
-  } else {
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F(" PASS RX["));
-    I2CIP_DEBUG_SERIAL.print(r);
-    I2CIP_DEBUG_SERIAL.println(F("]"));
-    DEBUG_DELAY();
-  }
-  #endif
 
   if(r == 0) return I2CIP_ERR_HARD;
   if(r != len) { len = r; return I2CIP_ERR_SOFT; }
@@ -88,17 +65,6 @@ i2cip_errorlevel_t Device::requestFromRegister(const i2cip_fqa_t& fqa, size_t& l
 
   if(len < 0) return I2CIP_ERR_SOFT;
 
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("REQUEST "));
-    I2CIP_DEBUG_SERIAL.print(len);
-    I2CIP_DEBUG_SERIAL.print(F(" BYTES FROM 0x"));
-    I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_DEVADR(fqa), HEX);
-    I2CIP_DEBUG_SERIAL.print(F(" REG(2) @0x"));
-    I2CIP_DEBUG_SERIAL.print(reg, HEX);
-    DEBUG_DELAY();
-  #endif
-
   I2CIP_FQA_TO_WIRE(fqa)->beginTransmission(I2CIP_FQA_SEG_DEVADR(fqa));
 
   // write internal register address - most significant byte first
@@ -111,19 +77,6 @@ i2cip_errorlevel_t Device::requestFromRegister(const i2cip_fqa_t& fqa, size_t& l
 
   // return I2CIP_FQA_TO_WIRE(fqa)->requestFrom(I2CIP_FQA_SEG_DEVADR(fqa), (uint8_t)len, sendStop ? (uint8_t)1 : (uint8_t)0);
   uint8_t r = I2CIP_FQA_TO_WIRE(fqa)->requestFrom(I2CIP_FQA_SEG_DEVADR(fqa), (uint8_t)len, sendStop ? (uint8_t)1 : (uint8_t)0);
-  #ifdef I2CIP_DEBUG_SERIAL
-  if(r == 0) {
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.println(F(" FAIL"));
-    DEBUG_DELAY();
-  } else {
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F(" PASS RX["));
-    I2CIP_DEBUG_SERIAL.print(r);
-    I2CIP_DEBUG_SERIAL.println(F("]"));
-    DEBUG_DELAY();
-  }
-  #endif
 
   if(r == 0) return I2CIP_ERR_HARD;
   if(r != len) { len = r; return I2CIP_ERR_SOFT; }
@@ -173,9 +126,9 @@ OutputSetter::~OutputSetter() {
 // i2cip_errorlevel_t Device::set(const void* value, const void* args) { return (this->output == nullptr) ? I2CIP_ERR_SOFT : this->output->set(value, args); }
 
 bool Device::_begin(bool setbus) { 
-  #ifdef I2CIP_DEBUG_SERIAL
-    I2CIP_DEBUG_SERIAL.print("BEGIN ");
-  #endif
+  // #ifdef I2CIP_DEBUG_SERIAL
+  //   I2CIP_DEBUG_SERIAL.print("BEGIN ");
+  // #endif
   this->ready = (this->begin(setbus) == I2CIP_ERR_NONE);
   return this->ready;
 }
@@ -185,13 +138,17 @@ i2cip_errorlevel_t Device::get(const void* args) {
     return I2CIP_ERR_SOFT; // TODO: Should this be NOP/NONE? or are you clearly doing something wrong
   } 
   #ifdef I2CIP_DEBUG_SERIAL
-    I2CIP_DEBUG_SERIAL.print("-> DEVICE GET @0x");
-    I2CIP_DEBUG_SERIAL.print((uintptr_t)this->getInput(), HEX);
-    I2CIP_DEBUG_SERIAL.print(" '");
-    I2CIP_DEBUG_SERIAL.print(this->getStaticID());
-    I2CIP_DEBUG_SERIAL.print("': ");
-    I2CIP_DEBUG_SERIAL.print(fqaToString(fqa));
-    I2CIP_DEBUG_SERIAL.print(' ');
+  
+    String m = _F("DEVICE ");
+    m += fqaToString(fqa);
+    m += _F(" '");
+    m += this->getStaticID();
+    m += _F("' GET");
+    #ifdef I2CIP_DEBUG_USE_BP
+      BP_JSON(m);
+    #else
+      I2CIP_DEBUG_SERIAL.println(m);
+    #endif
   #endif
   if(!this->ready && !this->_begin(true)) { return I2CIP_ERR_SOFT; }
   i2cip_errorlevel_t errlev = (args == nullptr) ? this->input->failGet() : this->input->get(args);
@@ -209,13 +166,16 @@ i2cip_errorlevel_t Device::set(const void* value, const void* args) {
     return I2CIP_ERR_SOFT; // TODO: Should this be NOP/NONE? or are you clearly doing something wrong
   } 
   #ifdef I2CIP_DEBUG_SERIAL
-    I2CIP_DEBUG_SERIAL.print("-> DEVICE SET @0x");
-    I2CIP_DEBUG_SERIAL.print((uintptr_t)this->getOutput(), HEX);
-    I2CIP_DEBUG_SERIAL.print(" '");
-    I2CIP_DEBUG_SERIAL.print(this->getStaticID());
-    I2CIP_DEBUG_SERIAL.print("': ");
-    I2CIP_DEBUG_SERIAL.print(fqaToString(fqa));
-    I2CIP_DEBUG_SERIAL.print(' ');
+    String m = _F("DEVICE ");
+    m += fqaToString(fqa);
+    m += _F(" '");
+    m += this->getStaticID();
+    m += _F("' SET");
+    #ifdef I2CIP_DEBUG_USE_BP
+      BP_JSON(m);
+    #else
+      I2CIP_DEBUG_SERIAL.println(m);
+    #endif
   #endif
   if(!this->ready && !this->_begin(true)) { return I2CIP_ERR_SOFT; }
   i2cip_errorlevel_t errlev = (value == nullptr) ? this->output->reset(args) : ((args == nullptr) ? this->output->failSet(value) : this->output->set(value, args));
@@ -245,22 +205,33 @@ i2cip_errorlevel_t Device::ping(const i2cip_fqa_t& fqa, bool resetbus, bool setb
 
   // Begin transmission
   #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("-> Device 0x"));
-    I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_DEVADR(fqa), HEX);
-    I2CIP_DEBUG_SERIAL.print(F(" Ping... "));
+    String m = _F("DEVICE ");
+    m += fqaToString(fqa);
+    m += _F(" PING");
   #endif
 
   I2CIP_FQA_TO_WIRE(fqa)->beginTransmission(I2CIP_FQA_SEG_DEVADR(fqa));
 
   // End transmission, check state
   if(I2CIP_FQA_TO_WIRE(fqa)->endTransmission(true) != 0) {
+    #ifdef I2CIP_DEBUG_SERIAL
+      m += _F(" FAIL");
+      #ifdef I2CIP_DEBUG_USE_BP
+        BP_JSON(m);
+      #else
+        I2CIP_DEBUG_SERIAL.println(m);
+      #endif
+    #endif
     return I2CIP_ERR_HARD;
   }
 
   #ifdef I2CIP_DEBUG_SERIAL
-    I2CIP_DEBUG_SERIAL.println("Pong!");
-    DEBUG_DELAY();
+    m += _F(" PASS");
+    #ifdef I2CIP_DEBUG_USE_BP
+      BP_JSON(m);
+    #else
+      I2CIP_DEBUG_SERIAL.println(m);
+    #endif
   #endif
   
   // If we made it this far, no errors occurred.
@@ -275,27 +246,30 @@ i2cip_errorlevel_t Device::pingTimeout(const i2cip_fqa_t& fqa, bool setbus, bool
   // Check if it's actually lost
 
   #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("-> Device 0x"));
-    I2CIP_DEBUG_SERIAL.print(I2CIP_FQA_SEG_DEVADR(fqa), HEX);
-    I2CIP_DEBUG_SERIAL.print(F(" Ping... "));
+    String m = _F("DEVICE ");
+    m += fqaToString(fqa);
+    m += _F(" PING");
   #endif
   
   I2CIP_FQA_TO_WIRE(fqa)->beginTransmission(I2CIP_FQA_SEG_DEVADR(fqa));
   errlev = (I2CIP_FQA_TO_WIRE(fqa)->endTransmission(true) == 0 ? I2CIP_ERR_NONE : I2CIP_ERR_HARD);
   if(errlev == I2CIP_ERR_NONE) {
     #ifdef I2CIP_DEBUG_SERIAL
-      DEBUG_DELAY();
-      I2CIP_DEBUG_SERIAL.println(F("Pong!"));
+      m += _F(" PASS");
+      #ifdef I2CIP_DEBUG_USE_BP
+        BP_JSON(m);
+      #else
+        I2CIP_DEBUG_SERIAL.println(m);
+      #endif
     #endif
     return resetbus ? MUX::resetBus(fqa) : I2CIP_ERR_NONE;
   }
   #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("LOST; Interval -> Ping... "));
+    m += _F(" FAIL");
   #endif
 
   unsigned long start = millis();
+  unsigned long count = 1;
 
   // Count down until out of time of found
   while (errlev != I2CIP_ERR_NONE) {
@@ -303,10 +277,8 @@ i2cip_errorlevel_t Device::pingTimeout(const i2cip_fqa_t& fqa, bool setbus, bool
       errlev = I2CIP_ERR_HARD;
       break;
     }
-    #ifndef I2CIP_DEBUG_SERIAL
-      // Delta 0.1ms
-      delayMicroseconds(100);
-    #endif
+    // Delta 0.1ms
+    delayMicroseconds(100);
 
     // Begin transmission
     I2CIP_FQA_TO_WIRE(fqa)->beginTransmission(I2CIP_FQA_SEG_DEVADR(fqa));
@@ -318,11 +290,6 @@ i2cip_errorlevel_t Device::pingTimeout(const i2cip_fqa_t& fqa, bool setbus, bool
       // Default case/quick-break
       break;
     }
-
-    #ifdef I2CIP_DEBUG_SERIAL
-      DEBUG_DELAY();
-      I2CIP_DEBUG_SERIAL.print(F("Ping... "));
-    #endif
   }
   
   // Double check MUX before attempting to switch
@@ -332,20 +299,21 @@ i2cip_errorlevel_t Device::pingTimeout(const i2cip_fqa_t& fqa, bool setbus, bool
 
   #ifdef I2CIP_DEBUG_SERIAL
     if(errlev == I2CIP_ERR_HARD) {
-      DEBUG_DELAY();
-      I2CIP_DEBUG_SERIAL.println("Lost!");
-      DEBUG_DELAY();
+      m += _F(" TIMED OUT");
     } else if (errlev == I2CIP_ERR_SOFT) {
-      DEBUG_DELAY();
-      I2CIP_DEBUG_SERIAL.println("Failed!");
-      DEBUG_DELAY();
+      m += _F(" TIMED OUT SOFT");
     } else {
-      DEBUG_DELAY();
-      I2CIP_DEBUG_SERIAL.print(F("Pong! Timeout: "));
-      I2CIP_DEBUG_SERIAL.print(millis()-start);
-      I2CIP_DEBUG_SERIAL.print(F("ms\n"));
-      DEBUG_DELAY();
+      m += _F(" PASS AFTER ");
+      m += String(count);
     }
+    m += _F(", ");
+    m += String(millis()-start);
+    m += _F("ms");
+    #ifdef I2CIP_DEBUG_USE_BP
+      BP_JSON(m);
+    #else
+      I2CIP_DEBUG_SERIAL.println(m);
+    #endif
   #endif
 
   // Switch MUX bus back
@@ -374,6 +342,13 @@ i2cip_errorlevel_t Device::writeByte(const i2cip_fqa_t& fqa, const uint8_t& valu
   // Was the write performed successfully?
   bool success = true;
 
+  #ifdef I2CIP_DEBUG_SERIAL
+    String m = _F("DEVICE ");
+    m += fqaToString(fqa);
+    m += _F(" WRITE BYTE 0x");
+    m += String(value, HEX);
+  #endif
+
   // Begin transmission
   I2CIP_FQA_TO_WIRE(fqa)->beginTransmission(I2CIP_FQA_SEG_DEVADR(fqa));
 
@@ -384,14 +359,24 @@ i2cip_errorlevel_t Device::writeByte(const i2cip_fqa_t& fqa, const uint8_t& valu
 
   // End transmission
   if (I2CIP_FQA_TO_WIRE(fqa)->endTransmission(true) != 0) {
+    #ifdef I2CIP_DEBUG_SERIAL
+      m += _F(" FAIL");
+      #ifdef I2CIP_DEBUG_USE_BP
+        BP_JSON(m);
+      #else
+        I2CIP_DEBUG_SERIAL.println(m);
+      #endif
+    #endif
     return I2CIP_ERR_HARD;
   }
   #ifdef I2CIP_DEBUG_SERIAL
     else if(success) {
-      DEBUG_DELAY();
-      I2CIP_DEBUG_SERIAL.print(F("TX "));
-      I2CIP_DEBUG_SERIAL.println(value, HEX);
-      DEBUG_DELAY();
+      m += _F(" PASS");
+      #ifdef I2CIP_DEBUG_USE_BP
+        BP_JSON(m);
+      #else
+        I2CIP_DEBUG_SERIAL.println(m);
+      #endif
     }
   #endif
 
@@ -414,6 +399,14 @@ i2cip_errorlevel_t Device::write(const i2cip_fqa_t& fqa, const uint8_t* buffer, 
   // Was the write performed successfully?
   bool success = true;
 
+  #ifdef I2CIP_DEBUG_SERIAL
+    String m = _F("DEVICE ");
+    m += fqaToString(fqa);
+    m += _F(" WRITE ");
+    m += String(len);
+    m += _F(" BYTES");
+  #endif
+
   // Begin transmission
   I2CIP_FQA_TO_WIRE(fqa)->beginTransmission(I2CIP_FQA_SEG_DEVADR(fqa));
 
@@ -422,39 +415,42 @@ i2cip_errorlevel_t Device::write(const i2cip_fqa_t& fqa, const uint8_t* buffer, 
   if (sent != len) {
     success = false;
     #ifdef I2CIP_DEBUG_SERIAL
-      DEBUG_DELAY();
-      I2CIP_DEBUG_SERIAL.print(F("Write Failed ("));
-      I2CIP_DEBUG_SERIAL.print(sent);
-      I2CIP_DEBUG_SERIAL.print(F("/"));
-      I2CIP_DEBUG_SERIAL.print(len);
-      I2CIP_DEBUG_SERIAL.print(F(" bytes sent)\n"));
-      DEBUG_DELAY();
+      m += _F(" FAIL (");
+      m += String(sent);
+      m += _F("/");
+      m += String(len);
+      m += _F(")");
     #endif
   }
+  if(sent > len) sent = len;
 
   // End transmission
   if (I2CIP_FQA_TO_WIRE(fqa)->endTransmission(true) != 0) {
     #ifdef I2CIP_DEBUG_SERIAL
-      I2CIP_DEBUG_SERIAL.print(F("No ACK On Write! "));
-      DEBUG_DELAY();
+      m += _F(" FAIL NO ACK");
+      #ifdef I2CIP_DEBUG_USE_BP
+        BP_JSON(m);
+      #else
+        I2CIP_DEBUG_SERIAL.println(m);
+      #endif
     #endif
     return I2CIP_ERR_HARD;
   }
   #ifdef I2CIP_DEBUG_SERIAL
-    // else if(success) {
-      DEBUG_DELAY();
-      I2CIP_DEBUG_SERIAL.print(fqaToString(fqa));
-      I2CIP_DEBUG_SERIAL.print(F(" TX ["));
-      I2CIP_DEBUG_SERIAL.print(len);
-      I2CIP_DEBUG_SERIAL.print(F("] "));
-      for (size_t i = 0; i < len; i++) {
-        I2CIP_DEBUG_SERIAL.print(buffer[i], HEX);
-        I2CIP_DEBUG_SERIAL.print(F(" "));
-      }
-      I2CIP_DEBUG_SERIAL.println();
-      DEBUG_DELAY();
-    // }
+    else if (success) {
+      m += _F(" PASS");
+    }
+    m += _F(" TX[");
+    m += String(len);
+    m += _F("]: ");
+    for (size_t i = 0; i < sent; i++) {
+      m += _F("0x");
+      m += String(buffer[i], HEX);
+      if(i < sent - 1) m += ' ';
+    }
+    I2CIP_DEBUG_SERIAL.println(m);
   #endif
+
 
   // Reset MUX bus if `reset` == true
   if (resetbus == true) {
@@ -499,6 +495,14 @@ i2cip_errorlevel_t Device::read(const i2cip_fqa_t& fqa, uint8_t* dest, size_t& l
     errlev = MUX::setBus(fqa);
     I2CIP_ERR_BREAK(errlev);
   }
+
+  #ifdef I2CIP_DEBUG_SERIAL
+    String m = _F("DEVICE ");
+    m += fqaToString(fqa);
+    m += _F(" READ ");
+    m += len;
+    m += _F(" BYTES");
+  #endif
 
   // Read in chunks (buffer size limitation)
   size_t pos = 0;
@@ -548,18 +552,21 @@ i2cip_errorlevel_t Device::read(const i2cip_fqa_t& fqa, uint8_t* dest, size_t& l
   }
 
   #ifdef I2CIP_DEBUG_SERIAL
-    // if(success) {
-      DEBUG_DELAY();
-      I2CIP_DEBUG_SERIAL.print(F("RX["));
-      I2CIP_DEBUG_SERIAL.print(len);
-      I2CIP_DEBUG_SERIAL.print(F("] "));
-      for (size_t i = 0; i < len; i++) {
-        I2CIP_DEBUG_SERIAL.print(dest[i], HEX);
-        I2CIP_DEBUG_SERIAL.print(F(" "));
-      }
-      I2CIP_DEBUG_SERIAL.println();
-      DEBUG_DELAY();
-    // }
+    if(success) {
+      m += _F(" PASS");
+    }
+    m += _F("RX[");
+    m += len;
+    m += _F("] ");
+    for (size_t i = 0; i < len; i++) {
+      m += dest[i];
+      if (i < len - 1) m += ' ';
+    }
+    #ifdef I2CIP_DEBUG_USE_BP
+      BP_JSON(m);
+    #else
+      I2CIP_DEBUG_SERIAL.println(m);
+    #endif
   #endif
 
   // Reset MUX bus if `reset` == true
@@ -625,6 +632,8 @@ i2cip_errorlevel_t Device::readRegister(const i2cip_fqa_t& fqa, const uint8_t& _
     I2CIP_ERR_BREAK(errlev);
   }
 
+  // requestFromRegister handles I2CIP_DEBUG_SERIAL
+
   // Read in chunks (buffer size limitation)
   size_t pos = 0;
   bool success = true;
@@ -636,6 +645,15 @@ i2cip_errorlevel_t Device::readRegister(const i2cip_fqa_t& fqa, const uint8_t& _
 
     // Don't stop the bus unless we've read everything
     bool read_stop = (pos + read_len >= len);
+
+    #ifdef I2CIP_DEBUG_SERIAL
+      String m = _F("DEVICE ");
+      m += fqaToString(fqa);
+      m += _F(" REQUEST ");
+      m += len;
+      m += _F(" BYTES REG(1) 0x");
+      m += String(reg, HEX);
+    #endif
 
     // Request bytes; How many have we received?
     size_t recv = read_len;
@@ -650,8 +668,27 @@ i2cip_errorlevel_t Device::readRegister(const i2cip_fqa_t& fqa, const uint8_t& _
     // }
 
     if(errlev == I2CIP_ERR_HARD) {
+      #ifdef I2CIP_DEBUG_SERIAL
+        m += _F(" FAIL");
+        #ifdef I2CIP_DEBUG_USE_BP
+          BP_JSON(m);
+        #else
+          I2CIP_DEBUG_SERIAL.println(m);
+        #endif
+      #endif
       return I2CIP_ERR_HARD;
     } // Don't break on a softie, just increment by recv
+
+    #ifdef I2CIP_DEBUG_SERIAL
+      if(recv == 0) {
+        m += _F(" FAIL");
+      } else {
+        m += _F(" PASS RX[");
+        m += recv;
+        m += _F("]");
+      }
+    #endif
+
     if (recv != read_len) {
       success = false;
     }
@@ -667,8 +704,9 @@ i2cip_errorlevel_t Device::readRegister(const i2cip_fqa_t& fqa, const uint8_t& _
       dest[pos+i] = c;
 
       #ifdef I2CIP_DEBUG_SERIAL
-        I2CIP_DEBUG_SERIAL.print((uint8_t)c, HEX);
-        I2CIP_DEBUG_SERIAL.print(F(" "));
+        m += _F("0x");
+        m += String((uint8_t)c, HEX);
+        m += ' ';
       #endif
 
       if(nullterminate && c == '\0') {
@@ -677,8 +715,13 @@ i2cip_errorlevel_t Device::readRegister(const i2cip_fqa_t& fqa, const uint8_t& _
         break;
       }
     }
+
     #ifdef I2CIP_DEBUG_SERIAL
-      I2CIP_DEBUG_SERIAL.println();
+      #ifdef I2CIP_DEBUG_USE_BP
+        BP_JSON(m);
+      #else
+        I2CIP_DEBUG_SERIAL.println(m);
+      #endif
     #endif
     
     // Advance the index by the amount of bytes read
@@ -710,6 +753,8 @@ i2cip_errorlevel_t Device::readRegister(const i2cip_fqa_t& fqa, const uint16_t& 
     I2CIP_ERR_BREAK(errlev);
   }
 
+  // requestFromRegister handles I2CIP_DEBUG_SERIAL
+
   // Read in chunks (buffer size limitation)
   size_t pos = 0;
   bool success = true;
@@ -732,14 +777,41 @@ i2cip_errorlevel_t Device::readRegister(const i2cip_fqa_t& fqa, const uint16_t& 
     //   DEBUG_DELAY();
     // #endif
 
+    #ifdef I2CIP_DEBUG_SERIAL
+      String m = _F("DEVICE ");
+      m += fqaToString(fqa);
+      m += _F(" REQUEST ");
+      m += len;
+      m += _F(" BYTES REG(2) 0x");
+      m += String(reg, HEX);
+    #endif
+
     // Request bytes; How many have we received?
     size_t recv = read_len;
     errlev = requestFromRegister(fqa, recv, reg); //, read_stop);
     // size_t recv = I2CIP_FQA_TO_WIRE(fqa)->requestFrom(I2CIP_FQA_SEG_DEVADR(fqa), read_len, reg, 2, (uint8_t)read_stop);
     
     if(errlev == I2CIP_ERR_HARD) {
+      #ifdef I2CIP_DEBUG_SERIAL
+        m += _F(" FAIL");
+        #ifdef I2CIP_DEBUG_USE_BP
+          BP_JSON(m);
+        #else
+          I2CIP_DEBUG_SERIAL.println(m);
+        #endif
+      #endif
       return I2CIP_ERR_HARD;
     } // Don't break on a softie, just increment by recv
+
+    #ifdef I2CIP_DEBUG_SERIAL
+      if(recv == 0) {
+        m += _F(" FAIL");
+      } else {
+        m += _F(" PASS RX[");
+        m += recv;
+        m += _F("]");
+      }
+    #endif
 
     // We didn't get all the bytes we expected
     if (recv != read_len) {
@@ -750,6 +822,10 @@ i2cip_errorlevel_t Device::readRegister(const i2cip_fqa_t& fqa, const uint16_t& 
       break;
     }
 
+    #ifdef I2CIP_DEBUG_SERIAL
+      m += _F(": ");
+    #endif
+
     delayMicroseconds(100);
 
     // Read in all the bytes received
@@ -758,14 +834,12 @@ i2cip_errorlevel_t Device::readRegister(const i2cip_fqa_t& fqa, const uint16_t& 
       dest[pos+i] = c;
 
       #ifdef I2CIP_DEBUG_SERIAL
-        I2CIP_DEBUG_SERIAL.print((uint8_t)c, HEX);
-        I2CIP_DEBUG_SERIAL.print(F(" "));
+        m += _F("0x");
+        m += String((uint8_t)c, HEX);
+        m += ' ';
       #endif
 
       if(nullterminate && c == '\0') {
-        #ifdef I2CIP_DEBUG_SERIAL
-          I2CIP_DEBUG_SERIAL.print("NULLTERM");
-        #endif
         recv = i; // Trim
         read_stop = true;
         break;
@@ -773,7 +847,11 @@ i2cip_errorlevel_t Device::readRegister(const i2cip_fqa_t& fqa, const uint16_t& 
     }
 
     #ifdef I2CIP_DEBUG_SERIAL
-      I2CIP_DEBUG_SERIAL.println();
+      #ifdef I2CIP_DEBUG_USE_BP
+        BP_JSON(m);
+      #else
+        I2CIP_DEBUG_SERIAL.println(m);
+      #endif
     #endif
     
     // Advance the index by the amount of bytes received

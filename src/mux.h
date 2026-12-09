@@ -6,6 +6,8 @@
 
 #include "fqa.h"
 
+#include "debug_i2cip.h"
+
 // ----------------------
 // MUX: I2C Multiplexers
 // ----------------------

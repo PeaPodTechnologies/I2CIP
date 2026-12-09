@@ -18,7 +18,9 @@
 
 #include "module.h"
 
-#define I2CIP_REVISION 0
+#include "debug_i2cip.h"
+
+#define I2CIP_REVISION 1
 
 namespace I2CIP {
 
@@ -62,6 +64,6 @@ namespace I2CIP {
   void rebuildTree(Print& out, bool update = false);
 };
 
-#include "I2CIP.tpp"
+// #include "I2CIP.tpp"
 
 #endif

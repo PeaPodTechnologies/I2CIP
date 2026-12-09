@@ -5,6 +5,8 @@
 
 #include "device.h"
 
+#include "debug_i2cip.h"
+
 namespace I2CIP {
   template <bool B, typename T = void> struct i2cip_enable_if_t { };
   template <typename T> struct i2cip_enable_if_t<true, T> { typedef T type; };

@@ -21,33 +21,11 @@ I2CIP::i2cip_errorlevel_t resetBusses(uint8_t wire) {
 }
 
 #ifdef I2CIP_MUX_BUS_FAKE
-#ifdef I2CIP_DEBUG_SERIAL
-#define FAKEBUS_BREAK(fqa) {\
-  if(I2CIP_FQA_SEG_MUXBUS(fqa) == I2CIP_MUX_BUS_FAKE) {\
-    DEBUG_DELAY();\
-    I2CIP_DEBUG_SERIAL.println(F("--> FAKE BUS; MUX NOP"));\
-    DEBUG_DELAY();\
-    return resetBusses(I2CIP_FQA_SEG_I2CBUS(fqa));\
-  }\
-}
-#else
 #define FAKEBUS_BREAK(fqa) { if(I2CIP_FQA_SEG_MUXBUS(fqa) == I2CIP_MUX_BUS_FAKE) { return resetBusses(I2CIP_FQA_SEG_I2CBUS(fqa)); } }
-#endif
 #endif
 
 #ifdef I2CIP_MUX_NUM_FAKE
-#ifdef I2CIP_DEBUG_SERIAL
-#define FAKEMUX_BREAK(fqa) {\
-  if(I2CIP_FQA_SEG_MODULE(fqa) == I2CIP_MUX_NUM_FAKE) {\
-    DEBUG_DELAY();\
-    I2CIP_DEBUG_SERIAL.println(F("--> FAKE MUX; NOP"));\
-    DEBUG_DELAY();\
-    return resetBusses(I2CIP_FQA_SEG_I2CBUS(fqa));\
-  }\
-}
-#else
 #define FAKEMUX_BREAK(fqa) { if(I2CIP_FQA_SEG_MODULE(fqa) == I2CIP_MUX_NUM_FAKE) { resetBusses(I2CIP_FQA_SEG_I2CBUS(fqa)); } }
-#endif
 #endif
 
 namespace I2CIP {
@@ -61,25 +39,26 @@ namespace I2CIP {
       if(m == I2CIP_MUX_NUM_FAKE) { resetBusses(wire); return false; } // TODO: Bus reset required here?
 
       #ifdef I2CIP_DEBUG_SERIAL
-        I2CIP_DEBUG_SERIAL.print(F("-> MUX "));
-        I2CIP_DEBUG_SERIAL.print(m, HEX);
-        I2CIP_DEBUG_SERIAL.print(F(" PING WRITE {"));
-        I2CIP_DEBUG_SERIAL.print(I2CIP_MODULE_TO_MUXADDR(m), HEX);
-        I2CIP_DEBUG_SERIAL.print(F("}... "));
+        String msg = _F("WIRE ");
+        msg += String(wire);
+        msg += _F(" MUX ");
+        msg += String(m);
+        msg += _F(" PING");
       #endif
       wires[wire]->beginTransmission(I2CIP_MODULE_TO_MUXADDR(m));
       // return (wires[wire]->endTransmission() == 0);
       bool r = (wires[wire]->endTransmission(true) == 0);
       #ifdef I2CIP_DEBUG_SERIAL
         if(r) {
-          DEBUG_DELAY();
-          I2CIP_DEBUG_SERIAL.println(F("PONG!"));
-          DEBUG_DELAY();
+          msg += _F(" PASS");
         } else {
-          DEBUG_DELAY();
-          I2CIP_DEBUG_SERIAL.println(F("FAIL!"));
-          DEBUG_DELAY();
+          msg += _F(" FAIL");
         }
+        #ifdef I2CIP_DEBUG_USE_BP
+          BP_JSON(msg);
+        #else
+          I2CIP_DEBUG_SERIAL.println(msg);
+        #endif
       #endif
       return r;
     }
@@ -113,15 +92,12 @@ namespace I2CIP {
       #endif
 
       #ifdef I2CIP_DEBUG_SERIAL
-        I2CIP_DEBUG_SERIAL.print(F("-> MUX "));
-        I2CIP_DEBUG_SERIAL.print(m, HEX);
-        I2CIP_DEBUG_SERIAL.print(F(" SET BUS "));
-        I2CIP_DEBUG_SERIAL.print(bus);
-        I2CIP_DEBUG_SERIAL.print(F(" WRITE {0x"));
-        I2CIP_DEBUG_SERIAL.print(I2CIP_MODULE_TO_MUXADDR(m), HEX);
-        I2CIP_DEBUG_SERIAL.print(F(", 0b"));
-        I2CIP_DEBUG_SERIAL.print(I2CIP_MUX_BUS_TO_INSTR(bus), BIN);
-        I2CIP_DEBUG_SERIAL.print(F("} "));
+        String msg = _F("WIRE ");
+        msg += String(wire);
+        msg += _F(" MUX ");
+        msg += String(m);
+        msg += _F(" SET BUS ");
+        msg += String(bus);
       #endif
 
       // Was the bus switched successfully?
@@ -136,23 +112,30 @@ namespace I2CIP {
         success = false;
 
         #ifdef I2CIP_DEBUG_SERIAL
-          DEBUG_DELAY();
-          I2CIP_DEBUG_SERIAL.println(F("FAIL EINVAL"));
+          msg += _F(" FAIL");
         #endif
       }
 
       // End transmission
       if (I2CIP_WIRES(wire)->endTransmission(true) != 0) {
         #ifdef I2CIP_DEBUG_SERIAL
-          I2CIP_DEBUG_SERIAL.println(F("FAIL EIO"));
-          DEBUG_DELAY();
+          msg += _F(" EIO");
+          #ifdef I2CIP_DEBUG_USE_BP
+            BP_JSON(msg);
+          #else
+            I2CIP_DEBUG_SERIAL.println(msg);
+          #endif
         #endif
         return I2CIP_ERR_HARD;
       }
 
       #ifdef I2CIP_DEBUG_SERIAL
-        I2CIP_DEBUG_SERIAL.println(F("PASS"));
-        DEBUG_DELAY();
+        if(success) msg += _F(" PASS");
+        #ifdef I2CIP_DEBUG_USE_BP
+          BP_JSON(msg);
+        #else
+          I2CIP_DEBUG_SERIAL.println(msg);
+        #endif
       #endif
 
       return (success ? I2CIP_ERR_NONE : I2CIP_ERR_SOFT);
@@ -188,40 +171,49 @@ namespace I2CIP {
       #endif
 
       #ifdef I2CIP_DEBUG_SERIAL
-        I2CIP_DEBUG_SERIAL.print(F("-> MUX "));
-        I2CIP_DEBUG_SERIAL.print(m, HEX);
-        I2CIP_DEBUG_SERIAL.print(F(" RESET BUS WRITE {0x"));
-        I2CIP_DEBUG_SERIAL.print(I2CIP_MODULE_TO_MUXADDR(m), HEX);
-        I2CIP_DEBUG_SERIAL.print(F(", 0b"));
-        I2CIP_DEBUG_SERIAL.print(I2CIP_MUX_INSTR_RST, BIN);
-        I2CIP_DEBUG_SERIAL.print(F("} "));
+        String msg = _F("WIRE ");
+        msg += String(wire);
+        msg += _F(" MUX ");
+        msg += String(m, HEX);
+        msg += _F(" RESET");
       #endif
 
       // Begin transmission
       I2CIP_WIRES(wire)->beginTransmission(I2CIP_MODULE_TO_MUXADDR(m));
 
+      bool success = true;
       // Write the "inactive" bus switch instruction
       const uint8_t instruction = I2CIP_MUX_INSTR_RST;
       if (I2CIP_WIRES(wire)->write(&instruction, 1) != 1) {
         #ifdef I2CIP_DEBUG_SERIAL
-          I2CIP_DEBUG_SERIAL.println(F("FAIL EINVAL"));
+          msg += _F(" FAIL");
         #endif
-        return I2CIP_ERR_SOFT;
+        success = false;
       }
 
       // End transmission
       if (I2CIP_WIRES(wire)->endTransmission(true) != 0) {
         #ifdef I2CIP_DEBUG_SERIAL
-          I2CIP_DEBUG_SERIAL.println(F("FAIL EIO"));
+          msg += _F(" EIO");
+          #ifdef I2CIP_DEBUG_USE_BP
+            BP_JSON(msg);
+          #else
+            I2CIP_DEBUG_SERIAL.println(msg);
+          #endif
         #endif
         return I2CIP_ERR_HARD;
       }
 
       #ifdef I2CIP_DEBUG_SERIAL
-        I2CIP_DEBUG_SERIAL.println(F("PASS"));
+        if(success) msg += _F(" PASS");
+        #ifdef I2CIP_DEBUG_USE_BP
+          BP_JSON(msg);
+        #else
+          I2CIP_DEBUG_SERIAL.println(msg);
+        #endif
       #endif
 
-      return I2CIP_ERR_NONE;
+      return (success ? I2CIP_ERR_NONE : I2CIP_ERR_SOFT);
     }
   };
 };

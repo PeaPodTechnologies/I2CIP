@@ -31,11 +31,14 @@ bool I2CIP::beginWire(uint8_t wire) {
   wiresBegun[wire] = r;
   #ifdef I2CIP_DEBUG_SERIAL
     if(r) {
-      DEBUG_DELAY();
-      I2CIP_DEBUG_SERIAL.print(F("-> I2C WIRE "));
-      I2CIP_DEBUG_SERIAL.print(wire);
-      I2CIP_DEBUG_SERIAL.println(F(" BEGIN"));
-      DEBUG_DELAY();
+      String m = _F("I2C WIRE ");
+      m += String(wire);
+      m += _F(" BEGIN");
+      #ifdef I2CIP_DEBUG_USE_BP
+        BP_JSON(m);
+      #else
+        I2CIP_DEBUG_SERIAL.println(m);
+      #endif
     }
   #endif
   #ifndef I2CIP_BEGIN_WIRE_EVERY_TIME

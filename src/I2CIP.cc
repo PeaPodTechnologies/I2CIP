@@ -16,9 +16,7 @@ i2cip_errorlevel_t I2CIP::errlev[I2CIP_MUX_COUNT] = { I2CIP_ERR_NONE };
 
 bool JsonModule::parseEEPROMContents(const char* buffer) {
   #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(_F("-> Deserializing Module EEPROM to JSON: "));
-    DEBUG_DELAY();
+    String rootmsg = _F("EEPROM JSON PARSE");
   #endif
 
   // 0. Buffer size
@@ -31,28 +29,38 @@ bool JsonModule::parseEEPROMContents(const char* buffer) {
   DeserializationError jsonerr = deserializeJson(eeprom_json, buffer, buflen);
 
   #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print("Code 0x");
-    I2CIP_DEBUG_SERIAL.print(jsonerr.code(), 16);
-    I2CIP_DEBUG_SERIAL.print("\n");
-    DEBUG_DELAY();
+    rootmsg += _F(" DESERIALIZE CODE 0x");
+    rootmsg += String(jsonerr.code(), HEX);
   #endif
 
   // 2. Schema Validation and Loading
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(_F("-> Verifying JSON:\n"));
-  #endif
+  // #ifdef I2CIP_DEBUG_SERIAL
+  //   DEBUG_DELAY();
+  //   I2CIP_DEBUG_SERIAL.print(_F("-> Verifying JSON:\n"));
+  // #endif
 
   // 2a. Base Array of Busses
   // if(!this->eeprom_json.is<JsonArray>() || !this->eeprom_json[0].is<JsonObject>()) {
   if(!eeprom_json.is<JsonArray>() || !eeprom_json[0].is<JsonObject>()) {
     #ifdef I2CIP_DEBUG_SERIAL
-      I2CIP_DEBUG_SERIAL.print(_F("Bad JSON: Invalid Structure!\n"));
-      DEBUG_DELAY();
+      rootmsg += _F(" FAIL INVALID SPRT");
+      #ifdef I2CIP_DEBUG_USE_BP
+        BP_JSON(rootmsg);
+      #else
+        I2CIP_DEBUG_SERIAL.println(rootmsg);
+      #endif
     #endif
     return false;
   }
+
+  #ifdef I2CIP_DEBUG_SERIAL
+    rootmsg += _F(" PASS");
+    #ifdef I2CIP_DEBUG_USE_BP
+      BP_JSON(rootmsg);
+    #else
+      I2CIP_DEBUG_SERIAL.println(rootmsg);
+    #endif
+  #endif
 
   // JsonArray busses = this->eeprom_json.as<JsonArray>();
   JsonArray busses = eeprom_json.as<JsonArray>();
@@ -62,109 +70,108 @@ bool JsonModule::parseEEPROMContents(const char* buffer) {
     busnum++;
 
     #ifdef I2CIP_DEBUG_SERIAL
-      I2CIP_DEBUG_SERIAL.print("[BUS ");
-      I2CIP_DEBUG_SERIAL.print(busnum+1, HEX);
-      I2CIP_DEBUG_SERIAL.print("]\n");
+      String busmsg = _F("EEPROM JSON PARSE BUS ");
+      busmsg += String(busnum);
     #endif
 
     // 2b. Bus Root Object
     if(!bus.is<JsonObject>()) {
       #ifdef I2CIP_DEBUG_SERIAL
-        I2CIP_DEBUG_SERIAL.print(_F("Bad JSON: Invalid Bus Structure!\n"));
-        DEBUG_DELAY();
+        busmsg += _F(" FAIL INVALID SPRT BUS");
+        #ifdef I2CIP_DEBUG_USE_BP
+          BP_JSON(busmsg);
+        #else
+          I2CIP_DEBUG_SERIAL.println(busmsg);
+        #endif
       #endif
       continue;
     }
     JsonObject root = bus.as<JsonObject>();
   
     for (JsonPair kv : root) {
+      #ifdef I2CIP_DEBUG_SERIAL
+        busmsg += _F(", ENTRY '");
+        busmsg += String(kv.key().c_str());
+        busmsg += '\'';
+      #endif
       // 2c. Array of I2C Addresses
       if(!kv.value().is<JsonArray>() || kv.value().isNull()) {
         #ifdef I2CIP_DEBUG_SERIAL
-          I2CIP_DEBUG_SERIAL.print(_F("Bad JSON: Invalid Entry Value!\n"));
-          DEBUG_DELAY();
+          busmsg += _F(" FAIL INVALID SPRT");
         #endif
         continue;
       }
 
       const char* key = kv.key().c_str();
 
-      #ifdef I2CIP_DEBUG_SERIAL
-        DEBUG_DELAY();
-        I2CIP_DEBUG_SERIAL.print("[ ID '");
-        I2CIP_DEBUG_SERIAL.print(key);
-        I2CIP_DEBUG_SERIAL.print("']\n");
-      #endif
-
       // Get DeviceGroup
       DeviceGroup* dg = this->operator[](key);
       if(dg == nullptr) {
         #ifdef I2CIP_DEBUG_SERIAL
-          DEBUG_DELAY();
-          I2CIP_DEBUG_SERIAL.print(_F("-> Group DNE! Check Libraries.\n"));
-          DEBUG_DELAY();
+          busmsg += _F(" FAIL GROUP DNE");
         #endif
         break;
       }
 
       uint8_t numfqas = kv.value().as<JsonArray>().size();
       if(numfqas == 0) {
-        #ifdef I2CIP_DEBUG_SERIAL
-          DEBUG_DELAY();
-          I2CIP_DEBUG_SERIAL.print(_F("-> Empty! (Skipping)\n"));
-          DEBUG_DELAY();
-        #endif
+        // #ifdef I2CIP_DEBUG_SERIAL
+        //   DEBUG_DELAY();
+        //   I2CIP_DEBUG_SERIAL.print(_F("-> Empty! (Skipping)\n"));
+        //   DEBUG_DELAY();
+        // #endif
         continue;
       }
-      i2cip_fqa_t fqas[numfqas];
 
       #ifdef I2CIP_DEBUG_SERIAL
-        DEBUG_DELAY();
-        I2CIP_DEBUG_SERIAL.print("-> [");
-        DEBUG_DELAY();
+        busmsg += _F(" [");
       #endif
+
+      i2cip_fqa_t fqas[numfqas];
+
+      // #ifdef I2CIP_DEBUG_SERIAL
+      //   DEBUG_DELAY();
+      //   I2CIP_DEBUG_SERIAL.print("-> [");
+      //   DEBUG_DELAY();
+      // #endif
 
       uint8_t i = 0;
       for (JsonVariant addr : kv.value().as<JsonArray>()) {
         if(!addr.is<unsigned int>()) { continue; }
         uint8_t address = addr.as<uint8_t>();
         #ifdef I2CIP_DEBUG_SERIAL
-          DEBUG_DELAY();
-          I2CIP_DEBUG_SERIAL.print(" 0x");
-          I2CIP_DEBUG_SERIAL.print(address, HEX);
-          DEBUG_DELAY();
+          busmsg += _F(" 0x");
+          busmsg += String(address, HEX);
         #endif
         fqas[i] = createFQA((uint8_t)busnum, address);
         i++;
       }
 
       #ifdef I2CIP_DEBUG_SERIAL
-        DEBUG_DELAY();
-        I2CIP_DEBUG_SERIAL.print(" ]\n");
-        DEBUG_DELAY();
+        busmsg += _F(" ]");
       #endif
 
       for (i = 0; i < numfqas; i++) {
-        #ifdef I2CIP_DEBUG_SERIAL
-          DEBUG_DELAY();
-          I2CIP_DEBUG_SERIAL.print(_F("-> Adding Device "));
-          I2CIP_DEBUG_SERIAL.print(i+1);
-          I2CIP_DEBUG_SERIAL.print(" / ");
-          I2CIP_DEBUG_SERIAL.print(numfqas);
-          I2CIP_DEBUG_SERIAL.print(_F(" (Factory @0x"));
-          I2CIP_DEBUG_SERIAL.print((uintptr_t)dg->factory, HEX);
-          I2CIP_DEBUG_SERIAL.print(")\n");
-          DEBUG_DELAY();
-        #endif
+        // #ifdef I2CIP_DEBUG_SERIAL
+        //   DEBUG_DELAY();
+        //   I2CIP_DEBUG_SERIAL.print(_F("-> Adding Device "));
+        //   I2CIP_DEBUG_SERIAL.print(i+1);
+        //   I2CIP_DEBUG_SERIAL.print(" / ");
+        //   I2CIP_DEBUG_SERIAL.print(numfqas);
+        //   I2CIP_DEBUG_SERIAL.print(_F(" (Factory @0x"));
+        //   I2CIP_DEBUG_SERIAL.print((uintptr_t)dg->factory, HEX);
+        //   I2CIP_DEBUG_SERIAL.print(")\n");
+        //   DEBUG_DELAY();
+        // #endif
 
         // Invoke DeviceGroup Call Operator - Returns Matching, or Calls Factory and Adds
         i2cip_fqa_t fqa = fqas[i];
         if(fqa == this->eeprom->getFQA()) {
-          #ifdef I2CIP_DEBUG_SERIAL
-            DEBUG_DELAY();
-            I2CIP_DEBUG_SERIAL.print(_F("-> Module EEPROM FQA Match! (Skipping)\n"));
-            DEBUG_DELAY();
-          #endif
+          // #ifdef I2CIP_DEBUG_SERIAL
+          //   DEBUG_DELAY();
+          //   I2CIP_DEBUG_SERIAL.print(_F("-> Module EEPROM FQA Match! (Skipping)\n"));
+          //   DEBUG_DELAY();
+          // #endif
           continue;
         }
         // Going to leave this commented, since we switched to global BST/HashTable
@@ -180,43 +187,34 @@ bool JsonModule::parseEEPROMContents(const char* buffer) {
         Device* d = (*dg)(fqa); 
         if(d == nullptr) { 
           #ifdef I2CIP_DEBUG_SERIAL
-            DEBUG_DELAY();
-            I2CIP_DEBUG_SERIAL.print(_F("-> Factory Failed! (Skipping)\n"));
-            DEBUG_DELAY();
+            busmsg += " FAIL FACTORY";
           #endif
           continue;
         } else {
-          #ifdef I2CIP_DEBUG_SERIAL
-            DEBUG_DELAY();
-            I2CIP_DEBUG_SERIAL.print(_F("-> Factory Success! (Adding)\n"));
-            DEBUG_DELAY();
-          #endif
           bool r = this->add(d);
           if(!r) {
             #ifdef I2CIP_DEBUG_SERIAL
-              DEBUG_DELAY();
-              I2CIP_DEBUG_SERIAL.print(_F("-> Couldn't Add Device!\n"));
-              DEBUG_DELAY();
+              busmsg += " FAIL ADD";
+              #ifdef I2CIP_DEBUG_USE_BP
+                BP_JSON(busmsg);
+              #else
+                I2CIP_DEBUG_SERIAL.println(busmsg);
+              #endif
             #endif
             return false;
           }
         }
       }
-
-      #ifdef I2CIP_DEBUG_SERIAL
-        DEBUG_DELAY();
-        I2CIP_DEBUG_SERIAL.print(_F("-> Group Complete! "));
-        I2CIP_DEBUG_SERIAL.print(dg->getNumDevices());
-        I2CIP_DEBUG_SERIAL.println(_F(" Devices Saved"));
-        DEBUG_DELAY();
-      #endif
     }
+
+    #ifdef I2CIP_DEBUG_SERIAL
+      #ifdef I2CIP_DEBUG_USE_BP
+        BP_JSON(busmsg);
+      #else
+        I2CIP_DEBUG_SERIAL.println(busmsg);
+      #endif
+    #endif
   }
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(_F("-> EEPROM Parsed Successfully!\n"));
-    DEBUG_DELAY();
-  #endif
   return true;
 }
 
@@ -226,11 +224,11 @@ void I2CIP::commandRouter(JsonObject command, Print& out) {
     // Rebuild device tree
     bool update = command["rebuild"].as<bool>();
 
-    #ifdef I2CIP_DEBUG_SERIAL
-      DEBUG_DELAY();
-      I2CIP_DEBUG_SERIAL.println(_F("-> Gathering Device Tree..."));
-      DEBUG_DELAY();
-    #endif
+    // #ifdef I2CIP_DEBUG_SERIAL
+    //   DEBUG_DELAY();
+    //   I2CIP_DEBUG_SERIAL.println(_F("-> Gathering Device Tree..."));
+    //   DEBUG_DELAY();
+    // #endif
 
     I2CIP::rebuildTree(out, update);
   } else if(command["fqa"].is<int>()) {
@@ -244,15 +242,15 @@ void I2CIP::commandRouter(JsonObject command, Print& out) {
       return;
     }
     if(I2CIP::modules[m] != nullptr) {
-      #ifdef I2CIP_DEBUG_SERIAL
-        DEBUG_DELAY();
-        I2CIP_DEBUG_SERIAL.print(_F("-> Routing Command for FQA "));
-        I2CIP_DEBUG_SERIAL.print(fqaToString(fqa));
-        I2CIP_DEBUG_SERIAL.print(_F(" to Module "));
-        I2CIP_DEBUG_SERIAL.print(m, HEX);
-        I2CIP_DEBUG_SERIAL.println(_F("..."));
-        DEBUG_DELAY();
-      #endif
+      // #ifdef I2CIP_DEBUG_SERIAL
+      //   DEBUG_DELAY();
+      //   I2CIP_DEBUG_SERIAL.print(_F("-> Routing Command for FQA "));
+      //   I2CIP_DEBUG_SERIAL.print(fqaToString(fqa));
+      //   I2CIP_DEBUG_SERIAL.print(_F(" to Module "));
+      //   I2CIP_DEBUG_SERIAL.print(m, HEX);
+      //   I2CIP_DEBUG_SERIAL.println(_F("..."));
+      //   DEBUG_DELAY();
+      // #endif
       I2CIP::modules[m]->handleCommand(command, out);
     }
   }

@@ -9,30 +9,31 @@
 #include "debug_i2cip.h"
 
 template <class C, typename std::enable_if<std::is_base_of<Device, C>::value, int>::type> I2CIP::DeviceGroup* I2CIP::DeviceGroup::create(i2cip_id_t id) { 
-  #ifdef I2CIP_DEBUG_SERIAL
-    DEBUG_DELAY();
-    I2CIP_DEBUG_SERIAL.print(F("DeviceGroup::create<"));
-    I2CIP_DEBUG_SERIAL.print(C::getID());
-    I2CIP_DEBUG_SERIAL.print(F(" @0x"));
-    I2CIP_DEBUG_SERIAL.print((uintptr_t)C::getID(), HEX);
-    I2CIP_DEBUG_SERIAL.print(F(">('"));
-    I2CIP_DEBUG_SERIAL.print(id);
-    I2CIP_DEBUG_SERIAL.print(F("' @0x"));
-    I2CIP_DEBUG_SERIAL.print((uintptr_t)id, HEX);
-    I2CIP_DEBUG_SERIAL.print(F("): "));
-  #endif
+  // #ifdef I2CIP_DEBUG_SERIAL
+  //   String m = _F("DEVICEGROUP CREATE '");
+  //   m += id;
+  //   m += '\'';
+  // #endif
   if(id == nullptr || id[0] == '\0' || C::getID() == nullptr || C::getID()[0] == '\0') return nullptr; // BAD
   if(id == C::getID() || strcmp(id, C::getID()) == 0) { 
-    #ifdef I2CIP_DEBUG_SERIAL
-      I2CIP_DEBUG_SERIAL.println(F("PASS"));
-      DEBUG_DELAY();
-    #endif
+    // #ifdef I2CIP_DEBUG_SERIAL
+    //   m += _F(" PASS");
+    //   #ifdef I2CIP_DEBUG_USE_BP
+    //     BP_JSON(m);
+    //   #else
+    //     I2CIP_DEBUG_SERIAL.println(m);
+    //   #endif
+    // #endif
     return new DeviceGroup(C::getID(), C::factory, C::parseJSONArgs, C::deleteArgs);
   }
-  #ifdef I2CIP_DEBUG_SERIAL
-    I2CIP_DEBUG_SERIAL.println(F("FAIL"));
-    DEBUG_DELAY();
-  #endif
+  // #ifdef I2CIP_DEBUG_SERIAL
+  //   m += _F(" FAIL ENOENT");
+  //   #ifdef I2CIP_DEBUG_USE_BP
+  //     BP_JSON(m);
+  //   #else
+  //     I2CIP_DEBUG_SERIAL.println(m);
+  //   #endif
+  // #endif
   return nullptr;
 }
 

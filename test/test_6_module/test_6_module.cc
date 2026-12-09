@@ -11,11 +11,6 @@ using namespace I2CIP;
 Module* m;  // to be initialized in setup()
 
 void test_module_init(void) {
-  #ifdef DEBUG_SERIAL
-    DEBUG_SERIAL.println(F("==== [ Initializing Module ] ===="));
-    DEBUG_DELAY();
-  #endif
-
   m = new TestModule(0, 0);
   TEST_ASSERT_TRUE_MESSAGE(m != nullptr, "Module Initialization Fail");
 
@@ -25,20 +20,9 @@ void test_module_init(void) {
     digitalWrite(LED_BUILTIN, LOW);
     delay(100);
   }
-  else {
-    #ifdef DEBUG_SERIAL
-      DEBUG_SERIAL.println(F("Barebones Module Initialized!"));
-      DEBUG_DELAY();
-    #endif
-  }
 }
 
 void test_module_discovery(void) {
-  #ifdef DEBUG_SERIAL
-    DEBUG_SERIAL.println(F("==== [ Discovering Module ] ===="));
-    DEBUG_DELAY();
-  #endif
-
   i2cip_errorlevel_t errlev = m->discoverEEPROM();
   // if(!r) {
   //   while (true) { // Blink
