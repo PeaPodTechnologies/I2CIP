@@ -30,16 +30,16 @@
 
 // #define I2CIP_TEST_EEPROM_CONTENTS I2CIP_EEPROM_DEFAULT
 // #define I2CIP_TEST_EEPROM_CONTENTS {"[{\"24LC32\":[80],\"SHT45\":[" STR(I2CIP_SHT45_ADDRESS) "],\"SEESAW\":[" STR(I2CIP_SEESAW_ADDRESS) "]},{\"PCA9685\":[" STR(I2CIP_PCA9685_ADDRESS) "],\"JHD1313\":[" STR(I2CIP_JHD1313_ADDRESS) "],\"K30\":[" STR(I2CIP_K30_ADDRESS) "]},{\"MCP23017\":[" STR(I2CIP_MCP23XXX_ADDRESS) "]}]"}
-#define I2CIP_TEST_EEPROM_CONTENTS {"[{\"24LC32\":[80],\"SHT45\":[" STR(I2CIP_SHT45_ADDRESS) "]},{\"SHT45\":[" STR(I2CIP_SHT45_ADDRESS) "]}]"}
+#define I2CIP_TEST_EEPROM_CONTENTS {"[{\"24LC32\":[80],\"SHT45\":[" STR(I2CIP_SHT45_ADDRESS) "],\"MCP23017\":[" STR(I2CIP_MCP23XXX_ADDRESS) "]},{\"SHT45\":[" STR(I2CIP_SHT45_ADDRESS) "]}]"}
 
-#define I2CIP_TEST_FQA 68 // 0:0:0:0x44
+#define I2CIP_TEST_FQA 32 // 0:0:0:0x44
 #define I2CIP_TEST_COMMAND_STRING {"{\"fqa\":" STR(I2CIP_TEST_FQA) ",\"g\":true}"}
-#define I2CIP_TEST_COMMAND_OUTPUT_ID "SHT45"
+#define I2CIP_TEST_COMMAND_OUTPUT_ID "MCP23017"
 
-#define I2CIP_TEST_USE_MCP23008LCD 1 // Uncomment to enable MCP23008 LCD test (no module)
-#define I2CIP_TEST_USE_SEESAWROTARY 1 // Uncomment to enable Seesaw Rotary encoder w/ button test (no module)
+// #define I2CIP_TEST_USE_MCP23008LCD 1 // Uncomment to enable MCP23008 LCD test (no module)
+// #define I2CIP_TEST_USE_SEESAWROTARY 1 // Uncomment to enable Seesaw Rotary encoder w/ button test (no module)
 #define I2CIP_TEST_USE_SEVENSEGMENT 1 // Uncomment to enable Seven Segment display test (no module)
-#define I2CIP_TEST_USE_NUNCHUCK 1 // Uncomment to enable Nunchuck test (no module)
+// #define I2CIP_TEST_USE_NUNCHUCK 1 // Uncomment to enable Nunchuck test (no module)
 
 #define I2CIP_TEST_NUNCHUCK_PRINT 1 // Uncomment to print Nunchuck pointer to Serial
 #define I2CIP_LCD_MAX_LINE_LENGTH 20
