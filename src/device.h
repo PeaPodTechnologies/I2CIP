@@ -9,6 +9,8 @@
 #include "fqa.h"
 #include "mux.h"
 
+#include <DebugJson.h>
+
 #define I2CIP_DEVICE_TIMEOUT 10
 
 /**
@@ -30,7 +32,7 @@
 
 namespace I2CIP { 
 
-  String deviceOperationMessage(const i2cip_fqa_t& fqa, const i2cip_id_t& id, const i2cip_errorlevel_t& errlev, unsigned long delta, const char* inputMessage = nullptr, const char* outputMessage = nullptr);
+  void printDeviceOperationMessage(const i2cip_fqa_t& fqa, const i2cip_id_t& id, const i2cip_errorlevel_t& errlev, unsigned long delta, const char* inputMessage = nullptr, const char* outputMessage = nullptr);
 
   class Device;
 

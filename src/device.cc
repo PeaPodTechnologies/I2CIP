@@ -7,7 +7,7 @@ using namespace I2CIP;
 // Globals
 i2cip_args_io_t I2CIP::_i2cip_args_io_default = { true, nullptr, nullptr, nullptr };
 
-String I2CIP::deviceOperationMessage(const i2cip_fqa_t& fqa, const i2cip_id_t& id, const i2cip_errorlevel_t& errlev, unsigned long delta, const char* inputMessage, const char* outputMessage) {
+void I2CIP::printDeviceOperationMessage(const i2cip_fqa_t& fqa, const i2cip_id_t& id, const i2cip_errorlevel_t& errlev, unsigned long delta, const char* inputMessage, const char* outputMessage) {
   String m = fqaToString(fqa);
   m += " '"; m += id; m += "' ";
   switch(errlev){
@@ -25,7 +25,13 @@ String I2CIP::deviceOperationMessage(const i2cip_fqa_t& fqa, const i2cip_id_t& i
     m += " OUTSET ";
     m += outputMessage;
   }
-  return m;
+  JsonDocument json;
+  json["msg"] = m;
+  json["fqa"] = fqa;
+  json["id"] = id;
+  json["errlev"] = errlev;
+  json["delta"] = delta;
+  DebugJsonOut.jsonPrintln(json.to<JsonObject>());
 }
 
 i2cip_errorlevel_t Device::requestFromRegister(const i2cip_fqa_t& fqa, size_t& len, const uint8_t& reg, bool sendStop) {
