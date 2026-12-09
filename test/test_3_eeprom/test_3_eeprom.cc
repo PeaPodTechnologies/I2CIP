@@ -104,7 +104,7 @@ void test_device_delete(void) {
 // TODO: Test Device Deletion (i.e. delete module; delete sht31;) stability
 
 void setup() {
-  Serial.begin(115200);
+  Serial.begin(460800);
 
   delay(2000);
 
