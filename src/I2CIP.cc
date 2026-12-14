@@ -47,7 +47,7 @@ bool JsonModule::parseEEPROMContents(const char* buffer) {
       #ifdef I2CIP_DEBUG_USE_BP
         BP_JSON(rootmsg);
       #else
-        I2CIP_DEBUG_SERIAL.println(rootmsg);
+        I2CIP_DEBUG_SERIAL_WARNING.println(rootmsg);
       #endif
     #endif
     return false;
@@ -70,6 +70,7 @@ bool JsonModule::parseEEPROMContents(const char* buffer) {
     busnum++;
 
     #ifdef I2CIP_DEBUG_SERIAL
+      bool bussuccess = true;
       String busmsg = _F("EEPROM JSON PARSE BUS ");
       busmsg += String(busnum);
     #endif
@@ -77,11 +78,12 @@ bool JsonModule::parseEEPROMContents(const char* buffer) {
     // 2b. Bus Root Object
     if(!bus.is<JsonObject>()) {
       #ifdef I2CIP_DEBUG_SERIAL
+        bussuccess = false;
         busmsg += _F(" FAIL INVALID SPRT BUS");
         #ifdef I2CIP_DEBUG_USE_BP
           BP_JSON(busmsg);
         #else
-          I2CIP_DEBUG_SERIAL.println(busmsg);
+          I2CIP_DEBUG_SERIAL_WARNING.println(busmsg);
         #endif
       #endif
       continue;
@@ -97,6 +99,7 @@ bool JsonModule::parseEEPROMContents(const char* buffer) {
       // 2c. Array of I2C Addresses
       if(!kv.value().is<JsonArray>() || kv.value().isNull()) {
         #ifdef I2CIP_DEBUG_SERIAL
+          bussuccess = false;
           busmsg += _F(" FAIL INVALID SPRT");
         #endif
         continue;
@@ -108,6 +111,7 @@ bool JsonModule::parseEEPROMContents(const char* buffer) {
       DeviceGroup* dg = this->operator[](key);
       if(dg == nullptr) {
         #ifdef I2CIP_DEBUG_SERIAL
+          bussuccess = false;
           busmsg += _F(" FAIL GROUP DNE");
         #endif
         break;
@@ -187,6 +191,7 @@ bool JsonModule::parseEEPROMContents(const char* buffer) {
         Device* d = (*dg)(fqa); 
         if(d == nullptr) { 
           #ifdef I2CIP_DEBUG_SERIAL
+            bussuccess = false;
             busmsg += " FAIL FACTORY";
           #endif
           continue;
@@ -198,7 +203,7 @@ bool JsonModule::parseEEPROMContents(const char* buffer) {
               #ifdef I2CIP_DEBUG_USE_BP
                 BP_JSON(busmsg);
               #else
-                I2CIP_DEBUG_SERIAL.println(busmsg);
+                I2CIP_DEBUG_SERIAL_WARNING.println(busmsg);
               #endif
             #endif
             return false;
@@ -211,7 +216,11 @@ bool JsonModule::parseEEPROMContents(const char* buffer) {
       #ifdef I2CIP_DEBUG_USE_BP
         BP_JSON(busmsg);
       #else
-        I2CIP_DEBUG_SERIAL.println(busmsg);
+        if(bussuccess) {
+          I2CIP_DEBUG_SERIAL.println(busmsg);
+        } else {
+          I2CIP_DEBUG_SERIAL_WARNING.println(busmsg);
+        }
       #endif
     #endif
   }

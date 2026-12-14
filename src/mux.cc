@@ -51,13 +51,17 @@ namespace I2CIP {
       #ifdef I2CIP_DEBUG_SERIAL
         if(r) {
           msg += _F(" PASS");
+          #ifndef I2CIP_DEBUG_USE_BP
+            I2CIP_DEBUG_SERIAL.println(msg);
+          #endif
         } else {
           msg += _F(" FAIL");
+          #ifndef I2CIP_DEBUG_USE_BP
+            I2CIP_DEBUG_SERIAL_WARNING.println(msg);
+          #endif
         }
         #ifdef I2CIP_DEBUG_USE_BP
           BP_JSON(msg);
-        #else
-          I2CIP_DEBUG_SERIAL.println(msg);
         #endif
       #endif
       return r;
@@ -123,7 +127,7 @@ namespace I2CIP {
           #ifdef I2CIP_DEBUG_USE_BP
             BP_JSON(msg);
           #else
-            I2CIP_DEBUG_SERIAL.println(msg);
+            I2CIP_DEBUG_SERIAL_WARNING.println(msg);
           #endif
         #endif
         return I2CIP_ERR_HARD;
@@ -134,7 +138,11 @@ namespace I2CIP {
         #ifdef I2CIP_DEBUG_USE_BP
           BP_JSON(msg);
         #else
-          I2CIP_DEBUG_SERIAL.println(msg);
+          if(success) {
+            I2CIP_DEBUG_SERIAL.println(msg);
+          } else {
+            I2CIP_DEBUG_SERIAL_WARNING.println(msg);
+          }
         #endif
       #endif
 
@@ -198,7 +206,7 @@ namespace I2CIP {
           #ifdef I2CIP_DEBUG_USE_BP
             BP_JSON(msg);
           #else
-            I2CIP_DEBUG_SERIAL.println(msg);
+            I2CIP_DEBUG_SERIAL_WARNING.println(msg);
           #endif
         #endif
         return I2CIP_ERR_HARD;
@@ -209,7 +217,11 @@ namespace I2CIP {
         #ifdef I2CIP_DEBUG_USE_BP
           BP_JSON(msg);
         #else
-          I2CIP_DEBUG_SERIAL.println(msg);
+          if(success) {
+            I2CIP_DEBUG_SERIAL.println(msg);
+          } else {
+            I2CIP_DEBUG_SERIAL_WARNING.println(msg);
+          }
         #endif
       #endif
 

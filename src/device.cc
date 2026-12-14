@@ -258,7 +258,7 @@ i2cip_errorlevel_t Device::ping(const i2cip_fqa_t& fqa, bool resetbus, bool setb
       #ifdef I2CIP_DEBUG_USE_BP
         BP_JSON(m);
       #else
-        I2CIP_DEBUG_SERIAL.println(m);
+        I2CIP_DEBUG_SERIAL_WARNING.println(m);
       #endif
     #endif
     return I2CIP_ERR_HARD;
@@ -351,7 +351,11 @@ i2cip_errorlevel_t Device::pingTimeout(const i2cip_fqa_t& fqa, bool setbus, bool
     #ifdef I2CIP_DEBUG_USE_BP
       BP_JSON(m);
     #else
-      I2CIP_DEBUG_SERIAL.println(m);
+      if(errlev == I2CIP_ERR_NONE) {
+        I2CIP_DEBUG_SERIAL.println(m);
+      } else {
+        I2CIP_DEBUG_SERIAL_WARNING.println(m);
+      }
     #endif
   #endif
 
@@ -403,7 +407,7 @@ i2cip_errorlevel_t Device::writeByte(const i2cip_fqa_t& fqa, const uint8_t& valu
       #ifdef I2CIP_DEBUG_USE_BP
         BP_JSON(m);
       #else
-        I2CIP_DEBUG_SERIAL.println(m);
+        I2CIP_DEBUG_SERIAL_WARNING.println(m);
       #endif
     #endif
     return I2CIP_ERR_HARD;
@@ -470,7 +474,7 @@ i2cip_errorlevel_t Device::write(const i2cip_fqa_t& fqa, const uint8_t* buffer, 
       #ifdef I2CIP_DEBUG_USE_BP
         BP_JSON(m);
       #else
-        I2CIP_DEBUG_SERIAL.println(m);
+        I2CIP_DEBUG_SERIAL_WARNING.println(m);
       #endif
     #endif
     return I2CIP_ERR_HARD;
@@ -487,7 +491,15 @@ i2cip_errorlevel_t Device::write(const i2cip_fqa_t& fqa, const uint8_t* buffer, 
       m += String(buffer[i], HEX);
       if(i < sent - 1) m += ' ';
     }
-    I2CIP_DEBUG_SERIAL.println(m);
+    #ifdef I2CIP_DEBUG_USE_BP
+      BP_JSON(m);
+    #else
+      if(!success) {
+        I2CIP_DEBUG_SERIAL_WARNING.println(m);
+      } else {
+        I2CIP_DEBUG_SERIAL.println(m);
+      }
+    #endif
   #endif
 
 
@@ -605,7 +617,11 @@ i2cip_errorlevel_t Device::read(const i2cip_fqa_t& fqa, uint8_t* dest, size_t& l
     #ifdef I2CIP_DEBUG_USE_BP
       BP_JSON(m);
     #else
-      I2CIP_DEBUG_SERIAL.println(m);
+      if(!success) {
+        I2CIP_DEBUG_SERIAL_WARNING.println(m);
+      } else {
+        I2CIP_DEBUG_SERIAL.println(m);
+      }
     #endif
   #endif
 
@@ -713,7 +729,7 @@ i2cip_errorlevel_t Device::readRegister(const i2cip_fqa_t& fqa, const uint8_t& _
         #ifdef I2CIP_DEBUG_USE_BP
           BP_JSON(m);
         #else
-          I2CIP_DEBUG_SERIAL.println(m);
+          I2CIP_DEBUG_SERIAL_WARNING.println(m);
         #endif
       #endif
       return I2CIP_ERR_HARD;
@@ -760,7 +776,11 @@ i2cip_errorlevel_t Device::readRegister(const i2cip_fqa_t& fqa, const uint8_t& _
       #ifdef I2CIP_DEBUG_USE_BP
         BP_JSON(m);
       #else
-        I2CIP_DEBUG_SERIAL.println(m);
+        if(success) {
+          I2CIP_DEBUG_SERIAL.println(m);
+        } else {
+          I2CIP_DEBUG_SERIAL_WARNING.println(m);
+        }
       #endif
     #endif
     
@@ -837,7 +857,7 @@ i2cip_errorlevel_t Device::readRegister(const i2cip_fqa_t& fqa, const uint16_t& 
         #ifdef I2CIP_DEBUG_USE_BP
           BP_JSON(m);
         #else
-          I2CIP_DEBUG_SERIAL.println(m);
+          I2CIP_DEBUG_SERIAL_WARNING.println(m);
         #endif
       #endif
       return I2CIP_ERR_HARD;
@@ -890,7 +910,11 @@ i2cip_errorlevel_t Device::readRegister(const i2cip_fqa_t& fqa, const uint16_t& 
       #ifdef I2CIP_DEBUG_USE_BP
         BP_JSON(m);
       #else
-        I2CIP_DEBUG_SERIAL.println(m);
+        if(success) {
+          I2CIP_DEBUG_SERIAL.println(m);
+        } else {
+          I2CIP_DEBUG_SERIAL_WARNING.println(m);
+        }
       #endif
     #endif
     
